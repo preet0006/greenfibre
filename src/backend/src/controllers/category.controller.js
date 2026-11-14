@@ -79,12 +79,18 @@ export const getAllCategories = async (req, res) => {
             const categoryObj = category.toObject();
 
             // Count active products and fetch first product
-            const [productCount, firstProduct] = await Promise.all([
-                Product.countDocuments({ category: category._id, isActive: true }),
-                Product.findOne({ category: category._id, isActive: true })
-                    .sort({ createdAt: -1 })
-                    .lean(),
-            ]);
+            let productCount = 0;
+            let firstProduct = null;
+            try {
+                [productCount, firstProduct] = await Promise.all([
+                    Product.countDocuments({ category: category._id, isActive: true }),
+                    Product.findOne({ category: category._id, isActive: true })
+                        .sort({ createdAt: -1 })
+                        .lean(),
+                ]);
+            } catch (countErr) {
+                console.error(`Error counting products for category ${category.name}:`, countErr?.message);
+            }
 
             categoryObj.productCount = productCount;
 

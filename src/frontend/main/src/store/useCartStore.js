@@ -240,11 +240,30 @@ const useCartStore = create((set, get) => ({
         `/cart/remove/${productId}?colorIndex=${colorIndex}`,
       );
 
-      const cartData = res.data.cart;
+      let cartData = res.data.cart;
+      if (cartData?.items) {
+        // Guard: if backend returned unpopulated items (product is string ID),
+        // preserve the rich populated product details from current state
+        const prevItems = get().items || [];
+        cartData.items = cartData.items.map((item) => {
+          if (typeof item.product === "string" || !item.product?.name) {
+            const prev = prevItems.find(
+              (p) =>
+                String(p.product?._id || p.productId) === String(item.product?._id || item.product) &&
+                Number(p.colorIndex) === Number(item.colorIndex)
+            );
+            if (prev?.product) {
+              return { ...item, product: prev.product };
+            }
+          }
+          return item;
+        });
+      }
+
       set({
         cart: cartData,
-        items: cartData.items,
-        totalAmount: cartData.totalAmount,
+        items: cartData?.items || [],
+        totalAmount: cartData?.totalAmount || 0,
         actionLoading: false,
       });
 

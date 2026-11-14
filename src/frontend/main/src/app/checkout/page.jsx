@@ -766,8 +766,10 @@ export default function CheckoutPage() {
 
   // Check stock
   const hasOutOfStock = items.some((i) => {
+    if (!i.product || typeof i.product === "string") return false;
     const colorVariant = i.product?.colors?.[i.colorIndex];
-    return !colorVariant || colorVariant.stock <= 0;
+    if (colorVariant) return colorVariant.stock <= 0;
+    return i.product?.totalStock !== undefined ? i.product.totalStock <= 0 : false;
   });
 
   const handlePlaceOrder = async () => {

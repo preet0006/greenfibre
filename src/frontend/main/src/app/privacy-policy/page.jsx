@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
       content: [
         {
           subtitle: "Personal Information",
-          text: "We collect information you provide directly to us, including your name, email address, phone number, shipping address, billing address, and payment information when you make a purchase or create an account.",
+          text: "We collect information you provide directly to Green Fibre, including your name, email address, phone number, shipping address, billing address, and purchase/order history when you make a purchase or create an account.",
         },
         {
           subtitle: "Usage Information",
@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           subtitle: "Third-Party Services",
-          text: "We work with trusted third-party service providers for payment processing, shipping, and analytics. These providers are contractually obligated to protect your data.",
+          text: "We work with trusted third-party service providers. All online payments are securely processed by Razorpay (PCI-DSS compliant). We do not store credit card or UPI security credentials on our servers. Courier partners handle order shipping.",
         },
       ],
     },
@@ -86,7 +86,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           subtitle: "Data Deletion",
-          text: "You may request deletion of your personal information, subject to certain legal obligations. We will respond to such requests within 30 days.",
+          text: "You may request permanent deletion of your Green Fibre account and personal data directly in the mobile app (Profile > Delete Account) or online at /delete-account. Requests are processed within 30 days, retaining only records required by applicable financial and tax laws.",
         },
         {
           subtitle: "Marketing Opt-Out",
@@ -271,11 +271,11 @@ export default function PrivacyPolicyPage() {
                   us.
                 </p>
                 <a
-                  href="mailto:support@greenfibre.com"
+                  href="mailto:support@greenfibre.org"
                   className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-medium transition-colors"
                 >
                   <Mail className="w-4 h-4" />
-                  support@greenfibre.com
+                  support@greenfibre.org
                 </a>
               </div>
             </div>
@@ -293,6 +293,7 @@ export default function PrivacyPolicyPage() {
           <p className="text-sm text-gray-500 mb-4">Related Policies:</p>
           <div className="flex flex-wrap gap-4">
             {[
+              { label: "Request Account Deletion", href: "/delete-account" },
               { label: "Terms & Conditions", href: "/terms-and-conditions" },
               { label: "Shipping Policy", href: "/shipping-policy" },
               { label: "Replacement Policy", href: "/replacement-policy" },

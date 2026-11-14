@@ -128,7 +128,7 @@ export default function ShippingPolicyPage() {
       content: [
         {
           subtitle: "Sustainable Materials",
-          text: "All our products are packed using 100% recyclable and biodegradable materials. We use minimal packaging to reduce waste while ensuring your products arrive safely.",
+          text: "All our products are packed using 100% recyclable and reusable materials. We use minimal packaging to reduce waste while ensuring your products arrive safely.",
         },
         {
           subtitle: "Carbon Neutral Delivery",

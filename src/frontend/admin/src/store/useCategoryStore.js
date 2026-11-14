@@ -22,7 +22,7 @@ export const useCategoryStore = create((set, get) => ({
 
       set({ loading: true });
 
-      const res = await api.get("/categories");
+      const res = await api.get("/categories?includeEmpty=true");
 
       const categories = res.data.categories;
 
@@ -44,7 +44,7 @@ export const useCategoryStore = create((set, get) => ({
     try {
       set({ loading: true });
 
-      const res = await api.get("/categories");
+      const res = await api.get("/categories?includeEmpty=true");
 
       set({ categories: res.data.categories });
     } catch {

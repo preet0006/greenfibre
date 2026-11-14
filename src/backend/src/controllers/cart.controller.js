@@ -365,9 +365,27 @@ export const removeCartItem = async (req, res) => {
 
         await cart.save();
 
+        // Populate and transform for response
+        await cart.populate("items.product");
+
+        const cartResponse = cart.toObject();
+        cartResponse.items = cartResponse.items.map((item) => {
+            if (item.product?.colors?.[item.colorIndex]?.images?.[0]) {
+                const firstImage =
+                    item.product.colors[item.colorIndex].images[0];
+                item.product.thumbnail =
+                    typeof firstImage === "string"
+                        ? firstImage
+                        : firstImage.thumbnail ||
+                          firstImage.card ||
+                          firstImage.original;
+            }
+            return item;
+        });
+
         return res.status(200).json({
             success: true,
-            cart,
+            cart: cartResponse,
         });
     } catch (error) {
         console.error("Remove item error:", error);

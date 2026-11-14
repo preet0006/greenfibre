@@ -7,6 +7,7 @@ import {
     getUserProfile,
     updateUserProfile,
     deleteUserProfile,
+    submitAccountDeletionRequest,
     resendOtp,
     forgotPassword,
     resetPassword,
@@ -27,6 +28,7 @@ router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 router.post("/refresh-token", refreshToken);
 router.post("/auth/refresh", refreshToken);
+router.post("/account-deletion-request", submitAccountDeletionRequest);
 
 // Protected routes (logged-in users)
 router.post("/logout", authMiddleware, logoutUser);
@@ -40,6 +42,7 @@ router.put(
 );
 router.put("/update-password", authMiddleware, updatePassword);
 router.delete("/delete-account", authMiddleware, deleteUserProfile);
+router.delete("/account", authMiddleware, deleteUserProfile);
 
 export default router;
 

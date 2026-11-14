@@ -134,8 +134,13 @@ function SearchContent() {
                 const image =
                   product.colors?.[0]?.images?.[0]?.card ||
                   product.colors?.[0]?.images?.[0]?.original;
-                const originalPrice = Number(product.originalPrice) || Number(product.discountedPrice) || 0;
-                const offerPrice = Math.round(originalPrice * 0.80);
+                const origPrice = Number(product.originalPrice) || 0;
+                const discPrice = Number(product.discountedPrice) || 0;
+                const hasDiscount = discPrice > 0 && origPrice > discPrice;
+                const currentPrice = hasDiscount
+                  ? discPrice
+                  : (discPrice > 0 ? discPrice : (origPrice || Number(product.b2cPrice) || Number(product.price) || 0));
+                const pct = hasDiscount && origPrice > 0 ? Math.round(((origPrice - discPrice) / origPrice) * 100) : 0;
 
                 return (
                   <motion.div
@@ -162,11 +167,13 @@ function SearchContent() {
                         )}
 
                         {/* Top Discount Badge */}
-                        <div className="absolute left-3 top-3 z-10">
-                          <span className="rounded-full bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
-                            20% OFF
-                          </span>
-                        </div>
+                        {pct > 0 && (
+                          <div className="absolute left-3 top-3 z-10">
+                            <span className="rounded-full bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+                              {pct}% OFF
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="p-5">
@@ -186,22 +193,14 @@ function SearchContent() {
                           {product.name}
                         </h2>
 
-                        {/* Diwali Special Offer Tag */}
-                        <div className="mt-3 mb-1">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 shadow-2xs">
-                            <span>🪔</span>
-                            <span>Diwali Special: 10% + 10% More</span>
-                          </span>
-                        </div>
-
-                        <div className="mt-2 flex items-baseline gap-2">
+                        <div className="mt-3 flex items-baseline gap-2">
                           <span className="text-lg font-bold text-green-600">
-                            ₹{Number(offerPrice).toLocaleString("en-IN")}
+                            ₹{Number(currentPrice).toLocaleString("en-IN")}
                           </span>
 
-                          {originalPrice > offerPrice && (
+                          {hasDiscount && (
                             <span className="text-sm text-gray-400 line-through">
-                              ₹{Number(originalPrice).toLocaleString("en-IN")}
+                              ₹{Number(origPrice).toLocaleString("en-IN")}
                             </span>
                           )}
                         </div>

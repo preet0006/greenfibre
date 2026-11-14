@@ -177,7 +177,9 @@ function CartItem({ item }) {
   imgSrc = imgSrc || product?.mainImage || null;
   
   const colorVariant = product?.colors?.[item.colorIndex];
-  const inStock = colorVariant?.stock > 0;
+  const inStock = colorVariant
+    ? colorVariant.stock > 0
+    : (product && product.totalStock !== undefined ? product.totalStock > 0 : true);
   const pct = discountPct(product?.originalPrice, product?.discountedPrice);
   const lineTotal = (item.price || 0) * item.quantity;
 
@@ -632,8 +634,10 @@ export default function UserCartPage() {
     .slice(0, 6);
 
   const hasOutOfStock = items.some((i) => {
+    if (!i.product || typeof i.product === "string") return false;
     const colorVariant = i.product?.colors?.[i.colorIndex];
-    return !colorVariant || colorVariant.stock <= 0;
+    if (colorVariant) return colorVariant.stock <= 0;
+    return i.product?.totalStock !== undefined ? i.product.totalStock <= 0 : false;
   });
 
   const showCart = authChecked;

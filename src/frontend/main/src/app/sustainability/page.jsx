@@ -116,7 +116,7 @@ const jsonLd = [
         position: 2,
         name: "Zero-Waste Packaging",
         description:
-          "All packaging is made from 100% recycled and biodegradable materials. Plastic completely eliminated. Plant-based inks used for printing. 500+ tons of plastic avoided.",
+          "All packaging is made from 100% recycled and reusable materials. Plant-based inks used for printing with high-durability protection.",
       },
       {
         "@type": "ListItem",

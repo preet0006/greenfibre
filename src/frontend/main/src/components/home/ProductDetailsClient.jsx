@@ -377,8 +377,13 @@ function ReviewForm({ productId, onSuccess }) {
 
 // ── Related Product Card ──────────────────────────────────────
 function RelatedProductCard({ product }) {
-  const originalPrice = Number(product.originalPrice) || Number(product.discountedPrice) || 0;
-  const offerPrice = Math.round(originalPrice * 0.80);
+  const origPrice = Number(product.originalPrice) || 0;
+  const discPrice = Number(product.discountedPrice) || 0;
+  const hasDiscount = discPrice > 0 && origPrice > discPrice;
+  const currentPrice = hasDiscount
+    ? discPrice
+    : (discPrice > 0 ? discPrice : (origPrice || Number(product.b2cPrice) || Number(product.price) || 0));
+  const pct = hasDiscount && origPrice > 0 ? Math.round(((origPrice - discPrice) / origPrice) * 100) : 0;
   const imgSrc =
     product.mainImage ||
     product.colors?.[0]?.images?.[0]?.card ||
@@ -404,11 +409,13 @@ function RelatedProductCard({ product }) {
           </div>
         )}
         {/* Top Discount Badge */}
-        <div className="absolute left-2 top-2 z-10">
-          <span className="rounded-full bg-green-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
-            20% OFF
-          </span>
-        </div>
+        {pct > 0 && (
+          <div className="absolute left-2 top-2 z-10">
+            <span className="rounded-full bg-green-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
+              {pct}% OFF
+            </span>
+          </div>
+        )}
       </div>
       <div className="p-3 sm:p-4">
         <p className="mb-0.5 sm:mb-1 text-[11px] sm:text-xs text-gray-500 truncate">{product.category?.name}</p>
@@ -416,21 +423,13 @@ function RelatedProductCard({ product }) {
           {product.name}
         </h4>
 
-        {/* Diwali Special Offer Tag */}
-        <div className="mb-1.5 sm:mb-2">
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200/80 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-amber-900 shadow-2xs">
-            <span>🪔</span>
-            <span>Diwali Special</span>
-          </span>
-        </div>
-
         <div className="flex items-baseline gap-1.5 sm:gap-2">
           <span className="text-sm sm:text-base font-bold text-green-600">
-            {formatPrice(offerPrice)}
+            {formatPrice(currentPrice)}
           </span>
-          {originalPrice > offerPrice && (
+          {hasDiscount && (
             <span className="text-[11px] sm:text-xs text-gray-400 line-through">
-              {formatPrice(originalPrice)}
+              {formatPrice(origPrice)}
             </span>
           )}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,10 +26,10 @@ function CategoryCard({ category, index }) {
       transition={{ duration: 0.5, delay: index * 0.08 }}
       className="shrink-0 sm:shrink"
     >
-      {/* Mobile Card (compact 110px pill matching mockup) */}
+      {/* Mobile Card (balanced 140px horizontal scroll card) */}
       <Link
         href={`/shop?category=${category.slug}`}
-        className="sm:hidden group relative block w-[110px] aspect-[4/5] overflow-hidden rounded-2xl bg-gray-100 shadow-2xs border border-gray-150 snap-start"
+        className="sm:hidden group relative block w-[140px] aspect-[4/5] overflow-hidden rounded-2xl bg-gray-100 shadow-2xs border border-gray-150 snap-start"
       >
         {imgSrc ? (
           <Image
@@ -37,19 +37,19 @@ function CategoryCard({ category, index }) {
             alt={category.name}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="110px"
+            sizes="140px"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gray-100">
             <Leaf className="h-8 w-8 text-gray-300" />
           </div>
         )}
-        {/* Bottom Bar matching mockup */}
-        <div className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-between rounded-xl bg-black/60 backdrop-blur-xs px-2 py-1 text-white">
-          <span className="truncate text-[11px] font-semibold leading-tight pr-1">
+        {/* Bottom Bar */}
+        <div className="absolute inset-x-2 bottom-2 flex items-center justify-between rounded-xl bg-black/60 backdrop-blur-xs px-2.5 py-1.5 text-white">
+          <span className="truncate text-xs font-semibold leading-tight pr-1">
             {category.name}
           </span>
-          <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-white text-gray-900">
+          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-gray-900">
             <ChevronRight className="h-2.5 w-2.5" />
           </span>
         </div>
@@ -79,13 +79,6 @@ function CategoryCard({ category, index }) {
 
           {/* Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent transition-opacity group-hover:opacity-90" />
-
-          {/* Featured Badge */}
-          {category.isFeatured && (
-            <div className="absolute right-3 top-3 rounded-full bg-green-600 px-3 py-1 text-xs font-bold text-white shadow-lg">
-              Featured
-            </div>
-          )}
 
           {/* Category Info Overlay */}
           <div className="absolute bottom-0 left-0 right-0 p-5">
@@ -139,10 +132,10 @@ function SkeletonCard({ index }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: index * 0.1 }}
-      className="overflow-hidden rounded-2xl bg-white shadow-sm"
+      className="overflow-hidden rounded-2xl bg-white shadow-sm shrink-0 sm:shrink w-[140px] sm:w-auto"
     >
-      <div className="aspect-square animate-pulse bg-gray-200" />
-      <div className="p-4">
+      <div className="aspect-[4/5] sm:aspect-square animate-pulse bg-gray-200" />
+      <div className="hidden sm:block p-4">
         <div className="h-4 w-20 animate-pulse rounded bg-gray-200" />
       </div>
     </motion.div>
@@ -156,6 +149,9 @@ export default function ShopByCategorySection() {
   const refetchCategories = useCategoryStore((s) => s.refetchCategories);
   const fetchCategories = useCategoryStore((s) => s.fetchCategories);
 
+  const scrollContainerRef = useRef(null);
+  const hasAnimatedRef = useRef(false);
+
   useEffect(() => {
     refetchCategories();
   }, []);
@@ -163,6 +159,76 @@ export default function ShopByCategorySection() {
   const displayCategories = categories.filter(
     (cat) => cat.isActive && (cat.productCount === undefined || cat.productCount > 0)
   );
+
+  // Auto peek animation on mobile: scroll right slightly and return to left when scrolled into view
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    // Only apply on mobile where horizontal scroll is active
+    if (typeof window !== "undefined" && window.innerWidth >= 640) return;
+
+    let timeout1 = null;
+    let timeout2 = null;
+    let timeout3 = null;
+    let userInteracted = false;
+
+    const stopAnimation = () => {
+      userInteracted = true;
+      if (timeout1) clearTimeout(timeout1);
+      if (timeout2) clearTimeout(timeout2);
+      if (timeout3) clearTimeout(timeout3);
+      if (container) {
+        container.style.scrollSnapType = "";
+      }
+    };
+
+    container.addEventListener("touchstart", stopAnimation, { passive: true });
+    container.addEventListener("pointerdown", stopAnimation, { passive: true });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry.isIntersecting && !hasAnimatedRef.current && !userInteracted) {
+          hasAnimatedRef.current = true;
+
+          // Short pause after arriving in view so the user notices the movement
+          timeout1 = setTimeout(() => {
+            if (userInteracted || !container) return;
+
+            // Temporarily disable snap during smooth peek so browser doesn't lock prematurely
+            container.style.scrollSnapType = "none";
+            container.scrollTo({ left: 110, behavior: "smooth" });
+
+            // Hold peek briefly, then glide smoothly back to the left
+            timeout2 = setTimeout(() => {
+              if (userInteracted || !container) return;
+              container.scrollTo({ left: 0, behavior: "smooth" });
+
+              // Re-enable native scroll snap after returning
+              timeout3 = setTimeout(() => {
+                if (container) {
+                  container.style.scrollSnapType = "";
+                }
+              }, 500);
+            }, 600);
+          }, 450);
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+      if (timeout1) clearTimeout(timeout1);
+      if (timeout2) clearTimeout(timeout2);
+      if (timeout3) clearTimeout(timeout3);
+      container.removeEventListener("touchstart", stopAnimation);
+      container.removeEventListener("pointerdown", stopAnimation);
+    };
+  }, [loading, displayCategories.length]);
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-white to-gray-50 py-10 sm:py-20 lg:py-24">
@@ -215,7 +281,10 @@ export default function ShopByCategorySection() {
           </div>
         ) : (
           <div>
-            <div className="flex gap-2.5 overflow-x-auto pb-2 pt-1 px-4 -mx-4 sm:mx-0 sm:px-0 sm:grid sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              ref={scrollContainerRef}
+              className="flex gap-2.5 overflow-x-auto pb-2 pt-1 px-4 -mx-4 sm:mx-0 sm:px-0 sm:grid sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
               {displayCategories.map((category, index) => (
                 <CategoryCard
                   key={category._id}
@@ -234,21 +303,21 @@ export default function ShopByCategorySection() {
           </div>
         )}
 
-        {/* View All Button */}
+        {/* View All Products Button (exact match with Featured Products button) */}
         {!loading && displayCategories.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="mt-12 text-center"
+            className="mt-8 sm:mt-12 text-center"
           >
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-green-600 bg-transparent px-8 py-3 font-semibold text-green-600 transition-all hover:bg-green-600 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-green-600 bg-transparent px-6 sm:px-8 py-2.5 sm:py-4 text-xs sm:text-sm font-semibold text-green-600 transition-all hover:bg-green-600 hover:text-white"
             >
-              View All Products
-              <ArrowRight className="h-4 w-4" />
+              <span>View All Products</span>
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
           </motion.div>
         )}

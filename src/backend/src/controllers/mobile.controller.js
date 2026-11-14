@@ -95,7 +95,14 @@ export const getMobileHomepage = async (_req, res) => {
                     .lean(),
 
                 // 3. Gift section
-                Product.find({ isActive: true, tags: "gift" })
+                Product.find({
+                    isActive: true,
+                    $or: [
+                        { category: "6aabbacd6f08fb6103d52b99" },
+                        { tags: { $in: ["gift", "giftSet", "miniGiftSet", "diningGiftSet", "corporateGift", "premiumGift"] } },
+                        { slug: { $in: ["greenfibre-family-pack", "desk-gift-set", "dining-gift-set", "mini-gift-packaging"] } },
+                    ],
+                })
                     .sort({ createdAt: -1 })
                     .limit(SECTION_LIMIT)
                     .select(CARD_FIELDS)

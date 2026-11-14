@@ -149,10 +149,14 @@ function ProductCard({ product, compact = false }) {
 
   const [wishLoading, setWishLoading] = useState(false);
 
-  // 10% regular discount + 10% more Diwali special offer (20% total discount)
-  const originalPrice =
-    Number(product.originalPrice) || Number(product.discountedPrice) || 0;
-  const offerPrice = Math.round(originalPrice * 0.8);
+  // Real pricing from database
+  const origPrice = Number(product.originalPrice) || 0;
+  const discPrice = Number(product.discountedPrice) || 0;
+  const hasDiscount = discPrice > 0 && origPrice > discPrice;
+  const currentPrice = hasDiscount
+    ? discPrice
+    : (discPrice > 0 ? discPrice : (origPrice || Number(product.b2cPrice) || Number(product.price) || 0));
+  const pct = hasDiscount && origPrice > 0 ? Math.round(((origPrice - discPrice) / origPrice) * 100) : 0;
   const inStock = product.totalStock > 0;
   const isWishlisted = wishlist.some(
     (item) => item._id === product._id || item.productId === product._id,
@@ -198,9 +202,11 @@ function ProductCard({ product, compact = false }) {
           )}
 
           {/* Top Discount Badge */}
-          <span className="absolute left-2 top-2 sm:left-2.5 sm:top-2.5 z-10 rounded-full bg-green-600 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold text-white shadow-xs">
-            20% OFF
-          </span>
+          {pct > 0 && (
+            <span className="absolute left-2 top-2 sm:left-2.5 sm:top-2.5 z-10 rounded-full bg-green-600 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold text-white shadow-xs">
+              {pct}% OFF
+            </span>
+          )}
 
           {/* Out of stock overlay */}
           {!inStock && (
@@ -266,22 +272,14 @@ function ProductCard({ product, compact = false }) {
             </div>
           )}
 
-          {/* Diwali Special Offer Tag */}
-          <div className="mb-1.5 sm:mb-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-amber-900 shadow-2xs whitespace-normal leading-tight">
-              <span>🏷️</span>
-              <span>Diwali Special: 10% + 10% More</span>
-            </span>
-          </div>
-
           {/* Price */}
           <div className="mt-auto flex items-baseline gap-1.5 sm:gap-2">
             <span className="text-[15px] sm:text-lg font-bold text-green-700 sm:text-green-600">
-              {formatPrice(offerPrice)}
+              {formatPrice(currentPrice)}
             </span>
-            {originalPrice > offerPrice && (
+            {hasDiscount && (
               <span className="text-[11px] sm:text-sm text-gray-400 line-through">
-                {formatPrice(originalPrice)}
+                {formatPrice(origPrice)}
               </span>
             )}
           </div>
@@ -960,10 +958,10 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
           {/* Mobile adapted banner (< 768px) */}
           <div className="block md:hidden">
             <Image
-              src="/banner-shop-mobile-v2.png"
+              src="/banner-shop-mobile-v3.png"
               alt="Sustainable Living Essentials - Green Fibre Collection"
-              width={612}
-              height={282}
+              width={1200}
+              height={552}
               priority
               className="w-full h-auto object-cover block"
               sizes="(max-width: 768px) 100vw, 768px"

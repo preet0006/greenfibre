@@ -140,6 +140,7 @@ app.use("/api/contact", contactLimiter);
 app.use("/api/order/verify", paymentVerifyLimiter);
 app.use("/api/order/payment/verify", paymentVerifyLimiter);
 
+app.use("/api/auth", userRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/blogs", blogRoutes);

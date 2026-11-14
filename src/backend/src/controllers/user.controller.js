@@ -1,5 +1,9 @@
 import { OTP } from "../models/otp.model.js";
 import { User } from "../models/user.model.js";
+import { Address } from "../models/address.model.js";
+import { Cart } from "../models/cart.model.js";
+import { Wishlist } from "../models/wishlist.model.js";
+import { Order } from "../models/order.model.js";
 import {
     deleteFromCloudinary,
     uploadOnCloudinary,
@@ -734,6 +738,55 @@ export const updateUserProfile = async (req, res) => {
 // DELETE USER PROFILE CONTROLLER
 // =============================
 
+export const submitAccountDeletionRequest = async (req, res) => {
+    try {
+        const { email, reason } = req.body;
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid email address is required.",
+            });
+        }
+
+        const cleanEmail = String(email).trim().toLowerCase();
+        const cleanReason = String(reason || "Not specified").trim();
+
+        // Save request record into database collection
+        const db = User.db;
+        await db.collection("account_deletion_requests").insertOne({
+            email: cleanEmail,
+            reason: cleanReason,
+            requestedAt: new Date(),
+            status: "pending",
+        });
+
+        // Email support team
+        await sendMail(
+            "support@greenfibre.org",
+            `Account Deletion Request: ${cleanEmail}`,
+            `<div style="font-family: sans-serif; line-height: 1.6; color: #333;">
+                <h2>Account Deletion Request</h2>
+                <p>A user has requested permanent deletion of their account and associated data.</p>
+                <p><strong>User Email:</strong> ${cleanEmail}</p>
+                <p><strong>Reason:</strong> ${cleanReason}</p>
+                <p><strong>Requested At:</strong> ${new Date().toISOString()}</p>
+                <p style="color: #666; font-size: 13px;">Per Google Play User Data policies, process this deletion within 30 days while retaining any legally required transaction records.</p>
+            </div>`
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Account deletion request received. Your account and associated data will be deleted within 30 days.",
+        });
+    } catch (error) {
+        console.error("Account deletion request error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to process account deletion request. Please contact support@greenfibre.org directly.",
+        });
+    }
+};
+
 export const deleteUserProfile = async (req, res) => {
     try {
         const userId = req.user._id;
@@ -745,6 +798,26 @@ export const deleteUserProfile = async (req, res) => {
         if (user.profile_image) {
             await deleteFromCloudinary(user.profile_image);
         }
+
+        // Delete user's addresses, cart, and wishlist
+        await Address.deleteMany({ user: userId });
+        await Cart.deleteMany({ user: userId });
+        await Wishlist.deleteMany({ user: userId });
+
+        // Anonymize past orders (retain amounts and items for tax/accounting law)
+        await Order.updateMany(
+            { user: userId },
+            {
+                $set: {
+                    "shippingAddress.fullName": "Anonymized Customer",
+                    "shippingAddress.phone": "0000000000",
+                    "shippingAddress.email": "anonymized@greenfibre.org",
+                    "shippingAddress.streetAddress": "Anonymized Street",
+                    "shippingAddress.landmark": "",
+                    notes: "",
+                },
+            }
+        );
 
         //Delete the user itself
         await User.findByIdAndDelete(userId);

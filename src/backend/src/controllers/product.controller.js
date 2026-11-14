@@ -15,6 +15,21 @@ import {
 } from "../utils/cloudinary.js";
 import { getImgproxyUrl } from "../utils/imgproxy.js";
 
+// Helper to safely resolve category by ObjectId, slug, or name
+const resolveCategoryDoc = async (catInput) => {
+    if (!catInput) return null;
+    if (mongoose.Types.ObjectId.isValid(catInput)) {
+        return await Category.findById(catInput);
+    }
+    return await Category.findOne({
+        $or: [
+            { slug: String(catInput).toLowerCase().trim() },
+            { name: new RegExp(`^${String(catInput).trim()}$`, "i") },
+        ],
+        isActive: true,
+    });
+};
+
 // =============================
 // HELPER: Transform product images & format B2C retail presentation
 // =============================
@@ -195,13 +210,23 @@ export const getProducts = async (req, res) => {
 
         const skip = (Number(page) - 1) * Number(limit);
 
-        const products = await Product.find(filter)
-            .populate("category", "name slug")
-            .populate("subCategory", "name slug")
-            .sort(sort)
-            .skip(skip)
-            .limit(Number(limit))
-            .lean();
+        let products = [];
+        try {
+            products = await Product.find(filter)
+                .populate("category", "name slug")
+                .populate("subCategory", "name slug")
+                .sort(sort)
+                .skip(skip)
+                .limit(Number(limit))
+                .lean();
+        } catch (popErr) {
+            console.error("Populate error in getProducts, falling back to lean query:", popErr?.message);
+            products = await Product.find(filter)
+                .sort(sort)
+                .skip(skip)
+                .limit(Number(limit))
+                .lean();
+        }
 
         const total = await Product.countDocuments(filter);
 
@@ -280,13 +305,23 @@ export const searchProducts = async (req, res) => {
 
         const skip = (Number(page) - 1) * Number(limit);
 
-        const products = await Product.find(filter)
-            .populate("category", "name slug")
-            .populate("subCategory", "name slug")
-            .sort({ averageRating: -1, reviewCount: -1 })
-            .skip(skip)
-            .limit(Number(limit))
-            .lean();
+        let products = [];
+        try {
+            products = await Product.find(filter)
+                .populate("category", "name slug")
+                .populate("subCategory", "name slug")
+                .sort({ averageRating: -1, reviewCount: -1 })
+                .skip(skip)
+                .limit(Number(limit))
+                .lean();
+        } catch (popErr) {
+            console.error("Populate error in searchProducts, falling back to lean query:", popErr?.message);
+            products = await Product.find(filter)
+                .sort({ averageRating: -1, reviewCount: -1 })
+                .skip(skip)
+                .limit(Number(limit))
+                .lean();
+        }
 
         // Prefer products whose name/slug starts matching the query.
         const ranked = [...products].sort((a, b) => {
@@ -345,10 +380,16 @@ export const getSingleProduct = async (req, res) => {
             filter.slug = slug;
         }
 
-        const product = await Product.findOne(filter)
-            .populate("category", "name slug")
-            .populate("subCategory", "name slug")
-            .lean();
+        let product = null;
+        try {
+            product = await Product.findOne(filter)
+                .populate("category", "name slug")
+                .populate("subCategory", "name slug")
+                .lean();
+        } catch (popErr) {
+            console.error("Populate error in getSingleProduct, falling back to lean query:", popErr?.message);
+            product = await Product.findOne(filter).lean();
+        }
 
         if (!product) {
             return res.status(404).json({
@@ -400,12 +441,21 @@ export const getRelatedProducts = async (req, res) => {
             ],
         };
 
-        const relatedProducts = await Product.find(filter)
-            .populate("category", "name slug")
-            .populate("subCategory", "name slug")
-            .sort({ averageRating: -1, reviewCount: -1 })
-            .limit(Number(limit))
-            .lean();
+        let relatedProducts = [];
+        try {
+            relatedProducts = await Product.find(filter)
+                .populate("category", "name slug")
+                .populate("subCategory", "name slug")
+                .sort({ averageRating: -1, reviewCount: -1 })
+                .limit(Number(limit))
+                .lean();
+        } catch (popErr) {
+            console.error("Populate error in getRelatedProducts, falling back to lean query:", popErr?.message);
+            relatedProducts = await Product.find(filter)
+                .sort({ averageRating: -1, reviewCount: -1 })
+                .limit(Number(limit))
+                .lean();
+        }
 
         // Transform images for card view
         const productsWithImages = relatedProducts.map((product) => {
@@ -453,7 +503,7 @@ export const createProduct = async (req, res) => {
         } = req.body;
 
         // Validate category
-        const categoryDoc = await Category.findById(category);
+        const categoryDoc = await resolveCategoryDoc(category);
         if (!categoryDoc) {
             return res.status(400).json({
                 message: "Invalid category",
@@ -461,8 +511,9 @@ export const createProduct = async (req, res) => {
         }
 
         // Validate subcategory if provided
+        let subCategoryDoc = null;
         if (subCategory) {
-            const subCategoryDoc = await Category.findById(subCategory);
+            subCategoryDoc = await resolveCategoryDoc(subCategory);
             if (!subCategoryDoc) {
                 return res.status(400).json({
                     message: "Invalid subcategory",
@@ -529,8 +580,8 @@ export const createProduct = async (req, res) => {
             competitors: competitors ? (typeof competitors === "string" ? JSON.parse(competitors) : competitors) : [],
             colors: processedColors,
             description,
-            category,
-            subCategory: subCategory || null,
+            category: categoryDoc._id,
+            subCategory: subCategoryDoc ? subCategoryDoc._id : null,
             features: features ? (typeof features === "string" ? JSON.parse(features) : features) : {},
             materialInfo: materialInfo ? (typeof materialInfo === "string" ? JSON.parse(materialInfo) : materialInfo) : {},
             isFeatured: isFeatured === "true" || isFeatured === true,
@@ -607,9 +658,26 @@ export const updateProduct = async (req, res) => {
             product.competitors = typeof competitors === "string" ? JSON.parse(competitors) : competitors;
         }
         if (description) product.description = description;
-        if (category) product.category = category;
-        if (subCategory !== undefined)
-            product.subCategory = subCategory || null;
+        if (category) {
+            const resolvedCat = await resolveCategoryDoc(category);
+            if (resolvedCat) {
+                product.category = resolvedCat._id;
+            } else if (mongoose.Types.ObjectId.isValid(category)) {
+                product.category = category;
+            }
+        }
+        if (subCategory !== undefined) {
+            if (!subCategory) {
+                product.subCategory = null;
+            } else {
+                const resolvedSub = await resolveCategoryDoc(subCategory);
+                if (resolvedSub) {
+                    product.subCategory = resolvedSub._id;
+                } else if (mongoose.Types.ObjectId.isValid(subCategory)) {
+                    product.subCategory = subCategory;
+                }
+            }
+        }
         if (features) product.features = typeof features === "string" ? JSON.parse(features) : features;
         if (materialInfo) product.materialInfo = typeof materialInfo === "string" ? JSON.parse(materialInfo) : materialInfo;
         if (isFeatured !== undefined)

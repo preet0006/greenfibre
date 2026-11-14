@@ -69,8 +69,13 @@ function WishlistCard({ product }) {
   const [cartLoading, setCartLoading] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
 
-  const originalPrice = Number(product.originalPrice) || Number(product.discountedPrice) || 0;
-  const offerPrice = Math.round(originalPrice * 0.80);
+  const origPrice = Number(product.originalPrice) || 0;
+  const discPrice = Number(product.discountedPrice) || 0;
+  const hasDiscount = discPrice > 0 && origPrice > discPrice;
+  const currentPrice = hasDiscount
+    ? discPrice
+    : (discPrice > 0 ? discPrice : (origPrice || Number(product.b2cPrice) || Number(product.price) || 0));
+  const pct = hasDiscount && origPrice > 0 ? Math.round(((origPrice - discPrice) / origPrice) * 100) : 0;
   const inStock =
     product.colors?.some((color) => color.stock > 0) || product.totalStock > 0;
   const imgSrc =
@@ -128,9 +133,11 @@ function WishlistCard({ product }) {
           )}
 
           {/* Top Discount Badge */}
-          <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
-            20% OFF
-          </span>
+          {pct > 0 && (
+            <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+              {pct}% OFF
+            </span>
+          )}
 
           {/* Out of stock overlay */}
           {!inStock && (
@@ -167,22 +174,14 @@ function WishlistCard({ product }) {
             {product.name}
           </h3>
 
-          {/* Diwali Special Offer Tag */}
-          <div className="mb-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 shadow-2xs">
-              <span>🪔</span>
-              <span>Diwali Special: 10% + 10% More</span>
-            </span>
-          </div>
-
           {/* Price */}
           <div className="mb-3 flex items-baseline gap-2">
             <span className="text-lg font-bold text-green-600">
-              {formatPrice(offerPrice)}
+              {formatPrice(currentPrice)}
             </span>
-            {originalPrice > offerPrice && (
+            {hasDiscount && (
               <span className="text-sm text-gray-400 line-through">
-                {formatPrice(originalPrice)}
+                {formatPrice(origPrice)}
               </span>
             )}
           </div>
