@@ -157,7 +157,7 @@ export const getProducts = async (req, res) => {
             const isObjectId = /^[a-f\d]{24}$/i.test(String(category));
             let categoryDoc = null;
             if (isObjectId) {
-                categoryDoc = await Category.findById(category).select("_id name slug");
+                categoryDoc = await Category.findById(category).select("_id");
             } else {
                 categoryDoc = await Category.findOne({
                     $or: [
@@ -165,28 +165,15 @@ export const getProducts = async (req, res) => {
                         { name: new RegExp(`^${String(category).trim()}$`, "i") },
                     ],
                     isActive: true,
-                }).select("_id name slug");
+                }).select("_id");
             }
 
-            const catConditions = categoryDoc
-                ? [
-                    { category: categoryDoc._id },
-                    { category: categoryDoc.name },
-                    { category: categoryDoc.slug },
-                    { category: new RegExp(`^${categoryDoc.name.trim()}$`, "i") },
-                ]
-                : [
-                    { category: category },
-                    { category: new RegExp(`^${String(category).trim()}$`, "i") },
-                ];
-
-            if (filter.$or) {
-                filter.$and = filter.$and || [];
-                filter.$and.push({ $or: filter.$or });
-                filter.$and.push({ $or: catConditions });
-                delete filter.$or;
+            if (categoryDoc) {
+                filter.category = categoryDoc._id;
+            } else if (isObjectId) {
+                filter.category = new mongoose.Types.ObjectId(category);
             } else {
-                filter.$or = catConditions;
+                filter._id = null; // Clean no-match without throwing Mongoose CastError
             }
         }
 
@@ -195,7 +182,7 @@ export const getProducts = async (req, res) => {
             const isObjectId = /^[a-f\d]{24}$/i.test(String(subCategory));
             let subDoc = null;
             if (isObjectId) {
-                subDoc = await Category.findById(subCategory).select("_id name slug");
+                subDoc = await Category.findById(subCategory).select("_id");
             } else {
                 subDoc = await Category.findOne({
                     $or: [
@@ -203,30 +190,15 @@ export const getProducts = async (req, res) => {
                         { name: new RegExp(`^${String(subCategory).trim()}$`, "i") },
                     ],
                     isActive: true,
-                }).select("_id name slug");
+                }).select("_id");
             }
 
-            const subConditions = subDoc
-                ? [
-                    { subCategory: subDoc._id },
-                    { subCategory: subDoc.name },
-                    { subCategory: subDoc.slug },
-                    { subCategory: new RegExp(`^${subDoc.name.trim()}$`, "i") },
-                ]
-                : [
-                    { subCategory: subCategory },
-                    { subCategory: new RegExp(`^${String(subCategory).trim()}$`, "i") },
-                ];
-
-            if (filter.$or) {
-                filter.$and = filter.$and || [];
-                filter.$and.push({ $or: filter.$or });
-                filter.$and.push({ $or: subConditions });
-                delete filter.$or;
-            } else if (filter.$and) {
-                filter.$and.push({ $or: subConditions });
+            if (subDoc) {
+                filter.subCategory = subDoc._id;
+            } else if (isObjectId) {
+                filter.subCategory = new mongoose.Types.ObjectId(subCategory);
             } else {
-                filter.$or = subConditions;
+                filter._id = null;
             }
         }
 

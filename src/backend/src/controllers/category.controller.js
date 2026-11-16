@@ -81,20 +81,10 @@ export const getAllCategories = async (req, res) => {
             // Count active products and fetch first product
             let productCount = 0;
             let firstProduct = null;
-            const catMatches = [
-                { category: category._id },
-                { category: category.name },
-                { category: category.slug },
-                { category: new RegExp(`^${category.name.trim()}$`, "i") },
-            ];
-            const productFilter = {
-                $or: catMatches,
-                isActive: true,
-            };
             try {
                 [productCount, firstProduct] = await Promise.all([
-                    Product.countDocuments(productFilter),
-                    Product.findOne(productFilter)
+                    Product.countDocuments({ category: category._id, isActive: true }),
+                    Product.findOne({ category: category._id, isActive: true })
                         .sort({ createdAt: -1 })
                         .lean(),
                 ]);
