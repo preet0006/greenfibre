@@ -234,10 +234,11 @@ export default function FeaturedProductsSection() {
   }, []);
 
   // Filter featured and active products
-  let featuredProducts = products.filter(
-    (p) => p.isFeatured && p.isActive
-  ).slice(0, 8); // Show max 8 products
-
+  const activeProducts = products.filter((p) => p.isActive !== false);
+  let featuredProducts = activeProducts.filter((p) => p.isFeatured).slice(0, 8);
+  if (featuredProducts.length === 0 && activeProducts.length > 0) {
+    featuredProducts = activeProducts.slice(0, 8);
+  }
   if (featuredProducts.length === 0) {
     featuredProducts = OFFICIAL_PRODUCTS.filter((p) => p.isFeatured).slice(0, 8);
   }

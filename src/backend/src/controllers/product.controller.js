@@ -152,39 +152,81 @@ export const getProducts = async (req, res) => {
 
         const filter = { isActive: true };
 
-        // Category filter — accept ObjectId or slug
+        // Category filter — accept ObjectId, slug, or name
         if (category) {
             const isObjectId = /^[a-f\d]{24}$/i.test(String(category));
+            let categoryDoc = null;
             if (isObjectId) {
-                filter.category = category;
+                categoryDoc = await Category.findById(category).select("_id name slug");
             } else {
-                const categoryDoc = await Category.findOne({
-                    slug: String(category).toLowerCase(),
+                categoryDoc = await Category.findOne({
+                    $or: [
+                        { slug: String(category).toLowerCase().trim() },
+                        { name: new RegExp(`^${String(category).trim()}$`, "i") },
+                    ],
                     isActive: true,
-                }).select("_id");
-                if (categoryDoc) {
-                    filter.category = categoryDoc._id;
-                } else {
-                    filter.category = category; // no match → empty results
-                }
+                }).select("_id name slug");
+            }
+
+            const catConditions = categoryDoc
+                ? [
+                    { category: categoryDoc._id },
+                    { category: categoryDoc.name },
+                    { category: categoryDoc.slug },
+                    { category: new RegExp(`^${categoryDoc.name.trim()}$`, "i") },
+                ]
+                : [
+                    { category: category },
+                    { category: new RegExp(`^${String(category).trim()}$`, "i") },
+                ];
+
+            if (filter.$or) {
+                filter.$and = filter.$and || [];
+                filter.$and.push({ $or: filter.$or });
+                filter.$and.push({ $or: catConditions });
+                delete filter.$or;
+            } else {
+                filter.$or = catConditions;
             }
         }
 
-        // Sub-category filter — accept ObjectId or slug
+        // Sub-category filter — accept ObjectId, slug, or name
         if (subCategory) {
             const isObjectId = /^[a-f\d]{24}$/i.test(String(subCategory));
+            let subDoc = null;
             if (isObjectId) {
-                filter.subCategory = subCategory;
+                subDoc = await Category.findById(subCategory).select("_id name slug");
             } else {
-                const subDoc = await Category.findOne({
-                    slug: String(subCategory).toLowerCase(),
+                subDoc = await Category.findOne({
+                    $or: [
+                        { slug: String(subCategory).toLowerCase().trim() },
+                        { name: new RegExp(`^${String(subCategory).trim()}$`, "i") },
+                    ],
                     isActive: true,
-                }).select("_id");
-                if (subDoc) {
-                    filter.subCategory = subDoc._id;
-                } else {
-                    filter.subCategory = subCategory;
-                }
+                }).select("_id name slug");
+            }
+
+            const subConditions = subDoc
+                ? [
+                    { subCategory: subDoc._id },
+                    { subCategory: subDoc.name },
+                    { subCategory: subDoc.slug },
+                    { subCategory: new RegExp(`^${subDoc.name.trim()}$`, "i") },
+                ]
+                : [
+                    { subCategory: subCategory },
+                    { subCategory: new RegExp(`^${String(subCategory).trim()}$`, "i") },
+                ];
+
+            if (filter.$or) {
+                filter.$and = filter.$and || [];
+                filter.$and.push({ $or: filter.$or });
+                filter.$and.push({ $or: subConditions });
+                delete filter.$or;
+            } else if (filter.$and) {
+                filter.$and.push({ $or: subConditions });
+            } else {
+                filter.$or = subConditions;
             }
         }
 
@@ -202,10 +244,23 @@ export const getProducts = async (req, res) => {
 
         // Stock filter (at least one color or top-level has B2C stock)
         if (inStock === "true") {
-            filter.$or = [
+            const stockConditions = [
                 { "colors.b2cStock": { $gt: 0 } },
                 { b2cStock: { $gt: 0 } },
+                { "colors.stock": { $gt: 0 } },
+                { stock: { $gt: 0 } },
+                { totalStock: { $gt: 0 } },
             ];
+            if (filter.$or) {
+                filter.$and = filter.$and || [];
+                filter.$and.push({ $or: filter.$or });
+                filter.$and.push({ $or: stockConditions });
+                delete filter.$or;
+            } else if (filter.$and) {
+                filter.$and.push({ $or: stockConditions });
+            } else {
+                filter.$or = stockConditions;
+            }
         }
 
         const skip = (Number(page) - 1) * Number(limit);
@@ -235,6 +290,20 @@ export const getProducts = async (req, res) => {
             const transformed = transformProductImages(product, "card");
             // Add total stock
             transformed.totalStock = calculateTotalStock(transformed.colors);
+
+            // Ensure category is an object with { name, slug }
+            if (typeof transformed.category === "string") {
+                transformed.category = {
+                    name: transformed.category,
+                    slug: slugify(transformed.category, { lower: true }),
+                };
+            }
+            if (typeof transformed.subCategory === "string") {
+                transformed.subCategory = {
+                    name: transformed.subCategory,
+                    slug: slugify(transformed.subCategory, { lower: true }),
+                };
+            }
             return transformed;
         });
 
@@ -402,6 +471,19 @@ export const getSingleProduct = async (req, res) => {
         productWithImages.totalStock = calculateTotalStock(
             productWithImages.colors
         );
+
+        if (typeof productWithImages.category === "string") {
+            productWithImages.category = {
+                name: productWithImages.category,
+                slug: slugify(productWithImages.category, { lower: true }),
+            };
+        }
+        if (typeof productWithImages.subCategory === "string") {
+            productWithImages.subCategory = {
+                name: productWithImages.subCategory,
+                slug: slugify(productWithImages.subCategory, { lower: true }),
+            };
+        }
 
         return res.status(200).json({
             success: true,
