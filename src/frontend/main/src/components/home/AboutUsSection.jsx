@@ -40,12 +40,13 @@ export default function AboutUsSection() {
         {/* ================= MOBILE BRAND STORY (matches mockup) ================= */}
         <div className="lg:hidden space-y-4 text-left">
           {/* 1. Existing Story Image */}
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-gray-100 shadow-sm">
+          <div className="relative aspect-[16/10] xs:aspect-[16/9.5] w-full overflow-hidden rounded-2xl bg-gray-100 shadow-sm border border-gray-100">
             <Image
               src="/home-about.jpg"
               alt="Green Fibre - Nature's Residue"
               fill
               className="object-cover"
+              style={{ objectPosition: "center 35%" }}
               sizes="100vw"
             />
           </div>
