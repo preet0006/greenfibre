@@ -34,15 +34,9 @@ export default function Hero3DSection({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* ================= MOBILE HERO (Heading on Top, 16:9 Swiper Slider Below) ================= */}
-        <div className="lg:hidden space-y-3.5">
-          {/* 1. Header Story on Top: Eyebrow + Headline + Paragraph */}
+        <div className="lg:hidden space-y-3">
+          {/* 1. Header Story on Top: Headline + Paragraph */}
           <div className="space-y-1.5 text-left">
-            {/* Eyebrow Pill */}
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-green-100/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-green-800 border border-green-200/50">
-              <Leaf className="h-3 w-3 text-green-600 shrink-0" />
-              <span>Natural Materials, Brighter Tomorrow</span>
-            </div>
-
             {/* Main Headline */}
             <h1
               className="text-[28px] xs:text-[32px] font-bold tracking-tight text-gray-900 leading-[1.12]"
