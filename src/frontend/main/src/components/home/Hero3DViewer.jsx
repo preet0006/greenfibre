@@ -14,6 +14,7 @@ export default function Hero3DViewer({
 }) {
   const modelViewerRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   const is3DModel =
     typeof modelSrc === "string" &&
@@ -23,13 +24,26 @@ export default function Hero3DViewer({
       modelSrc.includes(".gltf?"));
 
   useEffect(() => {
-    if (!is3DModel) return;
+    // Only load 3D viewer on desktop screens (>= 1024px)
+    const check = () => setIsDesktop(window.innerWidth >= 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  useEffect(() => {
+    if (!is3DModel || !isDesktop) return;
     const mv = modelViewerRef.current;
     if (!mv) return;
     const onLoad = () => setIsLoaded(true);
     mv.addEventListener("load", onLoad);
     return () => mv.removeEventListener("load", onLoad);
-  }, [is3DModel]);
+  }, [is3DModel, isDesktop]);
+
+  // If mobile, do not load 3D model-viewer script or GLB
+  if (is3DModel && !isDesktop) {
+    return null;
+  }
 
   // 1. Placeholder — no URL configured
   if (!modelSrc) {
