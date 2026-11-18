@@ -40,7 +40,7 @@ export default function AboutUsSection() {
         {/* ================= MOBILE BRAND STORY (matches mockup) ================= */}
         <div className="lg:hidden space-y-4 text-left">
           {/* 1. Existing Story Image */}
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-gray-100 shadow-sm">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-gray-100 shadow-sm">
             <Image
               src="/home-about.jpg"
               alt="Green Fibre - Nature's Residue"
