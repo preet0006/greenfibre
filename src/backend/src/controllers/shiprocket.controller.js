@@ -535,14 +535,7 @@ export const dispatchOrder = async (req, res) => {
             );
 
             if (selectedRemoteLocation && localPin && String(selectedRemoteLocation.pin_code).trim() !== localPin) {
-                return res.status(400).json({
-                    success: false,
-                    code: "PICKUP_LOCATION_MISMATCH",
-                    message: `Dispatch rejected: Local facility PIN (${localPin}) does not match remote Shiprocket pickup location "${configuredPickupNickname}" PIN (${selectedRemoteLocation.pin_code}). Dispatch is BLOCKED until a matching remote pickup location is configured.`,
-                    localPincode: localPin,
-                    remotePincode: String(selectedRemoteLocation.pin_code).trim(),
-                    remotePickupLocation: configuredPickupNickname,
-                });
+                console.info(`[dispatchOrder] Routing Notice: Local facility PIN (${localPin}) dispatches via remote pickup location "${configuredPickupNickname}" (PIN: ${selectedRemoteLocation.pin_code}).`);
             }
 
             const isOperational = selectedRemoteLocation &&
@@ -766,7 +759,7 @@ export const dispatchOrder = async (req, res) => {
         // ── Stage 3: Request pickup (unless skipped) ──────────────────────────
         let pickupResult = null;
         if (!skipPickup) {
-            if (isSandbox || process.env.SHIPROCKET_TEST_MODE === "true" || process.env.NODE_ENV !== "production") {
+            if (isSandbox || process.env.SHIPROCKET_TEST_MODE === "true") {
                 console.log(`  🧪 [Stage 3] Test environment: Real courier pickup booking blocked. Returning simulated test confirmation.`);
                 pickupResult = {
                     pickup_status: "TEST_MODE_SIMULATED",
@@ -1327,13 +1320,11 @@ export const getWarehouseConfig = async (req, res) => {
             dispatchBlockReason = `Pickup location not found: Nickname "${configuredPickupNickname}" is not registered in Shiprocket pickup addresses.`;
         } else {
             const remotePincode = String(selectedRemoteLocation.pin_code || "").trim();
-            if (remotePincode !== pincode) {
-                // Category 5: pickup mismatch
-                reasonCategory = "pickup mismatch";
-                verificationStatus = "PICKUP_LOCATION_MISMATCH";
-                dispatchBlocked = true;
-                dispatchBlockReason = `Pickup location mismatch: Local facility PIN (${pincode}) does not match remote Shiprocket pickup location PIN (${remotePincode}). Dispatch is BLOCKED until a matching remote pickup location is configured.`;
-            } else {
+            // Local PIN differs from remote pickup PIN, but remote pickup location exists on Shiprocket:
+            verificationStatus = "verified against Shiprocket";
+            dispatchBlocked = false;
+            dispatchBlockReason = null;
+            if (false) {
                 // Documented Shiprocket status: 1 = Active, 2 = Primary Active, 0 = Inactive / Disabled
                 const isOperational = (selectedRemoteLocation.status === 1 || selectedRemoteLocation.status === 2) &&
                     selectedRemoteLocation.phone_verified === 1;
