@@ -1,0 +1,16 @@
+{
+  "_warning": "PREVIEW ONLY — NOT FOR PRODUCTION. Submitted reviews are published immediately with status: 'approved' for preview on /review-staging/[slug].",
+  "reviews": [
+    {
+      "id": "prev_6c4b5fbb-4f3e-417e-ad9e-ffe0fee70946",
+      "productId": "6abe06a58072ec78d510b370",
+      "productSlug": "classic-mug-set-of-4",
+      "productName": "Classic Mug - Set of 4",
+      "name": "Puneet",
+      "rating": 5,
+      "text": "wow this is nice",
+      "date": "2026-11-26T11:41:22.157Z",
+      "status": "approved"
+    }
+  ]
+}

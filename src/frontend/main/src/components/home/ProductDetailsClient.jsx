@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -466,6 +466,7 @@ export default function ProductDetailClient({ slug, initialProduct }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [wishLoading, setWishLoading] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [guestReviews, setGuestReviews] = useState([]);
 
   // Swipe navigation for mobile gallery
   const touchStartX = useRef(0);
@@ -513,11 +514,46 @@ export default function ProductDetailClient({ slug, initialProduct }) {
   // Fetch reviews when product loaded
   useEffect(() => {
     const productId = singleProduct?._id || initialProduct?._id;
+    const productSlug = singleProduct?.slug || initialProduct?.slug || slug;
     if (productId) {
       fetchProductReviews(productId);
     }
-    return () => clearReviews();
-  }, [singleProduct?._id, initialProduct?._id]);
+
+    let active = true;
+    async function loadPreviewReviews() {
+      if (!productId && !productSlug) return;
+      try {
+        const params = new URLSearchParams();
+        if (productId) params.set("productId", String(productId));
+        if (productSlug) params.set("productSlug", String(productSlug));
+        const res = await fetch(`/api/hidden-reviews?${params.toString()}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && Array.isArray(data?.reviews)) {
+          setGuestReviews(
+            data.reviews.map((r) => ({
+              _id: r.id,
+              user: { full_name: r.name || "Customer", profile_image: "" },
+              rating: Number(r.rating) || 5,
+              comment: r.text || "",
+              createdAt: r.date,
+              images: [],
+            })),
+          );
+        }
+      } catch {
+        // Ignore preview fetch errors
+      }
+    }
+    loadPreviewReviews();
+
+    return () => {
+      active = false;
+      clearReviews();
+    };
+  }, [singleProduct?._id, initialProduct?._id, singleProduct?.slug, initialProduct?.slug, slug]);
 
   // Reset selections when product changes
   useEffect(() => {
@@ -529,6 +565,30 @@ export default function ProductDetailClient({ slug, initialProduct }) {
   // Use SSR data immediately; once the client store fetch resolves, it takes over
   const product = singleProduct || initialProduct;
   const isLoading = loading && !initialProduct;
+
+  const allReviews = useMemo(() => {
+    const seen = new Set();
+    return [...guestReviews, ...(reviews || [])].filter((r) => {
+      const id = r._id || r.id;
+      if (id && seen.has(id)) return false;
+      if (id) seen.add(id);
+      return true;
+    });
+  }, [guestReviews, reviews]);
+
+  const displayReviewCount = Math.max(
+    Number(product?.reviewCount) || 0,
+    allReviews.length,
+  );
+  const displayAverageRating =
+    allReviews.length > 0
+      ? Number(
+          (
+            allReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) /
+            allReviews.length
+          ).toFixed(1),
+        )
+      : Number(product?.averageRating) || 0;
 
   if (isLoading) {
     return (
@@ -741,12 +801,12 @@ export default function ProductDetailClient({ slug, initialProduct }) {
               </h1>
 
               <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-3">
-                {product.reviewCount > 0 ? (
+                {displayReviewCount > 0 ? (
                   <>
-                    <StarRating rating={product.averageRating || 0} size="sm" />
+                    <StarRating rating={displayAverageRating || 0} size="sm" />
                     <span className="text-xs font-semibold text-gray-600">
-                      {Number(product.averageRating).toFixed(1)} ({product.reviewCount}{" "}
-                      {product.reviewCount === 1 ? "review" : "reviews"})
+                      {Number(displayAverageRating).toFixed(1)} ({displayReviewCount}{" "}
+                      {displayReviewCount === 1 ? "review" : "reviews"})
                     </span>
                   </>
                 ) : (
@@ -1207,18 +1267,18 @@ export default function ProductDetailClient({ slug, initialProduct }) {
             <div className="flex h-full min-h-0 sm:min-h-[280px] flex-col rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 shadow-xs">
               <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
                 <h3 className="text-base font-bold text-gray-900">
-                  Verified Reviews ({reviews.length})
+                  Verified Reviews ({allReviews.length})
                 </h3>
-                {reviews.length > 0 && product.averageRating > 0 && (
+                {allReviews.length > 0 && displayAverageRating > 0 && (
                   <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
-                    <StarRating rating={product.averageRating} size="sm" />
-                    <span>{Number(product.averageRating).toFixed(1)} / 5</span>
+                    <StarRating rating={displayAverageRating} size="sm" />
+                    <span>{Number(displayAverageRating).toFixed(1)} / 5</span>
                   </div>
                 )}
               </div>
 
               <div className="flex-1 flex flex-col justify-center">
-                {reviews.length === 0 ? (
+                {allReviews.length === 0 ? (
                   <div className="flex flex-col items-center justify-center rounded-xl bg-gray-50/70 py-6 px-4 text-center">
                     <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-green-100 text-green-700 mb-2">
                       <Star className="h-5 w-5 sm:h-6 sm:w-6 fill-green-600 text-green-600" />
@@ -1230,7 +1290,7 @@ export default function ProductDetailClient({ slug, initialProduct }) {
                   </div>
                 ) : (
                   <div className="space-y-4 max-h-[480px] overflow-y-auto pr-1">
-                    {reviews.map((review) => (
+                    {allReviews.map((review) => (
                       <ReviewCard key={review._id} review={review} />
                     ))}
                   </div>
