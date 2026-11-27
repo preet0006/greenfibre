@@ -6,6 +6,7 @@ export const metadata = {
   title: "Reset Password",
   description:
     "Enter your reset code and choose a new password for your Green Fibre account.",
+  robots: { index: false, follow: false },
 };
 
 function Loading() {

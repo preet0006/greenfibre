@@ -1,15 +1,12 @@
-"use client";
+import RefundPolicyClient from "./RefundPolicyClient";
+import { SITE_URL } from "@/lib/seo";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import ReplacementPolicyPage from "../replacement-policy/page";
+export const metadata = {
+  title: "Replacement & Refund Policy",
+  alternates: { canonical: `${SITE_URL}/replacement-policy` },
+  robots: { index: false, follow: true },
+};
 
-export default function RefundPolicyRedirect() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/replacement-policy");
-  }, [router]);
-
-  return <ReplacementPolicyPage />;
+export default function RefundPolicyPage() {
+  return <RefundPolicyClient />;
 }

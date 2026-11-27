@@ -6,6 +6,7 @@ export const metadata = {
   title: "Verify Your Email",
   description:
     "Enter the OTP sent to your email to verify your Green Fibre account.",
+  robots: { index: false, follow: false },
 };
 
 function Loading() {
