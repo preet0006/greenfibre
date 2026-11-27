@@ -53,6 +53,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/refund-policy",
+        destination: "/replacement-policy",
+        permanent: true,
+      },
+      {
         source: "/faq",
         destination: "/contact",
         permanent: false,

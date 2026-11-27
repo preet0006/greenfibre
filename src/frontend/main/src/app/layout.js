@@ -1,9 +1,18 @@
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingButtons from "@/components/layout/FloatingButtons";
+import {
+  ALTERNATE_NAMES,
+  BRAND_CONTACT,
+  BRAND_SOCIALS,
+  LEGAL_NAME,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -23,28 +32,30 @@ export const viewport = {
   maximumScale: 5,
 };
 
+const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+const bingVerification = process.env.NEXT_PUBLIC_BING_VERIFICATION;
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
 export const metadata = {
   title: {
-    default: "Green Fibre – Sustainability, Simplified",
+    default: "Green Fibre | Eco-Friendly Kitchenware & Planters India",
     template: "%s | Green Fibre",
   },
-  metadataBase: new URL("https://www.greenfibre.org"),
+  metadataBase: new URL(SITE_URL),
   description:
-    "Green Fibre brings you eco-friendly products for sustainable living — organic home essentials, natural fibre products, reusable solutions, and garden care. Choose green, live clean.",
+    "Shop eco-friendly kitchenware, rice husk planters, drinkware & sustainable home essentials crafted in India by Green Fibre. Durable, BPA-free & food-safe.",
   keywords: [
     "Green Fibre",
-    "sustainable products",
-    "eco-friendly",
-    "organic home essentials",
-    "natural fibre",
-    "zero waste",
-    "reusable products",
-    "microwave safe",
+    "Greenfibre",
+    "eco friendly kitchenware",
+    "sustainable kitchen products India",
+    "rice husk tableware",
+    "eco friendly planters",
+    "eco friendly homeware",
+    "reusable bottles",
+    "microwave safe mugs",
     "dishwasher safe",
     "bpa free",
-    "uv ray tested",
-    "carbon neutral",
-    "sustainable living",
   ],
   icons: {
     icon: [
@@ -55,36 +66,103 @@ export const metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
     shortcut: "/favicon.ico",
   },
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
-    title: "Green Fibre – Sustainability, Simplified",
+    title: "Green Fibre | Eco-Friendly Kitchenware & Planters India",
     description:
-      "Eco-friendly products for conscious living. Sustainable, natural, and kind to the planet.",
+      "Eco-friendly rice husk kitchenware, planters, drinkware and home essentials crafted in India by Green Fibre.",
     type: "website",
-    url: "https://www.greenfibre.org",
-    siteName: "Green Fibre",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     images: [
       {
         url: "/greenfiber-logo.png",
         width: 1200,
         height: 630,
-        alt: "Green Fibre",
+        alt: "Green Fibre Eco-Friendly Kitchenware and Planters India",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Green Fibre – Sustainability, Simplified",
+    title: "Green Fibre | Eco-Friendly Kitchenware & Planters India",
     description:
-      "Eco-friendly products for conscious living. Sustainable, natural, and kind to the planet.",
+      "Eco-friendly rice husk kitchenware, planters, drinkware and home essentials crafted in India by Green Fibre.",
     images: ["/greenfiber-logo.png"],
   },
+  ...(gscVerification || bingVerification
+    ? {
+        verification: {
+          ...(gscVerification ? { google: gscVerification } : {}),
+          ...(bingVerification
+            ? { other: { "msvalidate.01": bingVerification } }
+            : {}),
+        },
+      }
+    : {}),
   robots: {
     index: true,
     follow: true,
   },
+};
+
+const globalJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      alternateName: ALTERNATE_NAMES,
+      legalName: LEGAL_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/greenfiber-logo.png`,
+      },
+      description:
+        "Eco-friendly products engineered by blending agricultural rice husk with durable polymers. High-strength, food-safe, and sustainable essentials for conscious living.",
+      disambiguatingDescription:
+        "Indian manufacturer of eco-friendly rice husk bio-composite kitchenware, planters, drinkware, and homeware powered by Charvik Moulds and Products Private Limited.",
+      email: BRAND_CONTACT.email,
+      telephone: BRAND_CONTACT.telephone,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: BRAND_CONTACT.streetAddress,
+        addressLocality: BRAND_CONTACT.addressLocality,
+        addressRegion: BRAND_CONTACT.addressRegion,
+        postalCode: BRAND_CONTACT.postalCode,
+        addressCountry: BRAND_CONTACT.addressCountry,
+      },
+      areaServed: "IN",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        telephone: BRAND_CONTACT.telephone,
+        email: BRAND_CONTACT.email,
+        url: `${SITE_URL}/contact`,
+        availableLanguage: ["English", "Hindi"],
+      },
+      sameAs: BRAND_SOCIALS,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      alternateName: ALTERNATE_NAMES[0],
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -97,6 +175,21 @@ export default function RootLayout({ children }) {
         className="min-h-full flex flex-col bg-white text-gray-900"
         style={{ fontFamily: "var(--font-inter, 'Inter', sans-serif)" }}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(globalJsonLd) }}
+        />
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+            </Script>
+          </>
+        )}
         {/* Subtle organic texture overlay for natural depth */}
         <div
           className="pointer-events-none fixed inset-0 z-0 opacity-[0.015]"

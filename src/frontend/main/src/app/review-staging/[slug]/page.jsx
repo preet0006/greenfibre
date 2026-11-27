@@ -9,10 +9,9 @@ export const metadata = {
   },
 };
 
-const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5500/api";
-const API_URL = rawApiUrl.replace(/\/+$/, "").endsWith("/api")
-  ? rawApiUrl.replace(/\/+$/, "")
-  : `${rawApiUrl.replace(/\/+$/, "")}/api`;
+import { getApiBase } from "@/lib/seo";
+
+const API_URL = getApiBase();
 
 async function getProduct(slug) {
   try {

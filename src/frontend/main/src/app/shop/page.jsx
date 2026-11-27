@@ -1,11 +1,7 @@
 import ShopPageClient from "@/components/home/ShopPageClient";
+import { SITE_NAME, SITE_URL, alternatesFor, clampText, getApiBase } from "@/lib/seo";
 
-const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5500/api";
-const API_URL = rawApiUrl.replace(/\/+$/, "").endsWith("/api")
-  ? rawApiUrl.replace(/\/+$/, "")
-  : `${rawApiUrl.replace(/\/+$/, "")}/api`;
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://yourdomain.com";
-const SITE_NAME = "YourStoreName";
+const API_URL = getApiBase();
 
 const ALLOWED_PARAMS = [
   "category",
@@ -39,66 +35,148 @@ async function getProducts(sp) {
   }
 }
 
-async function getCategory(categoryId) {
-  if (!categoryId) return null;
+async function getCategory(categorySlugOrId) {
+  if (!categorySlugOrId) return null;
   try {
-    const res = await fetch(`${API_URL}/category/${categoryId}`, {
+    const res = await fetch(
+      `${API_URL}/categories/${encodeURIComponent(categorySlugOrId)}`,
+      { next: { revalidate: 300 } },
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.category) return data.category;
+    }
+
+    // Fallback: match slug or ObjectId against category list
+    const listRes = await fetch(`${API_URL}/categories?includeEmpty=true`, {
       next: { revalidate: 300 },
     });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.category || null;
+    if (!listRes.ok) return null;
+    const listData = await listRes.json();
+    return (
+      (listData?.categories || []).find(
+        (c) =>
+          c.slug === categorySlugOrId ||
+          String(c._id) === String(categorySlugOrId),
+      ) || null
+    );
   } catch {
     return null;
   }
+}
+
+function buildCategoryTitle(categoryName) {
+  const candidates = [
+    `Eco-Friendly ${categoryName} Online India`,
+    `Eco ${categoryName} Online India`,
+    `Shop Eco ${categoryName}`,
+    categoryName,
+  ];
+  // Layout appends " | Green Fibre" (14 chars), so target raw length <= 46 chars
+  return (
+    candidates.find((c) => c.length <= 46) || clampText(categoryName, 46)
+  );
 }
 
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
   const category = await getCategory(sp?.category);
 
-  const title = category
-    ? `${category.name} | Shop | ${SITE_NAME}`
-    : `Shop All Products | ${SITE_NAME}`;
+  const hasFacetOrPage = Boolean(
+    sp?.subCategory ||
+      sp?.minPrice ||
+      sp?.maxPrice ||
+      sp?.isFeatured ||
+      sp?.inStock ||
+      sp?.sort ||
+      (sp?.page && String(sp.page) !== "1"),
+  );
+
+  const rawTitle = category
+    ? category.metaTitle
+      ? clampText(category.metaTitle.replace(/\s*\|\s*Green\s*Fibre$/i, ""), 46)
+      : buildCategoryTitle(category.name)
+    : "Shop Eco Kitchenware, Planters & Homeware";
 
   const description = category
-    ? `Browse the ${category.name} collection at ${SITE_NAME}. Quality products, best prices, fast delivery.`
-    : `Explore the full product range at ${SITE_NAME}. Quality products, best prices, fast delivery.`;
+    ? clampText(
+        category.metaDescription ||
+          category.description ||
+          `Shop eco-friendly ${category.name} crafted from rice husk bio-composite by Green Fibre. Durable, BPA-free, food-safe essentials with pan-India delivery.`,
+        158,
+      )
+    : "Browse Green Fibre's eco-friendly rice husk kitchenware, durable planters, bottles, mugs & gift hampers in India. BPA-free, food-safe everyday essentials.";
 
-  const url = `${SITE_URL}/shop${sp?.category ? `?category=${sp.category}` : ""}`;
+  const cleanPath = category?.slug
+    ? `/shop?category=${encodeURIComponent(category.slug)}`
+    : "/shop";
+  const canonicalUrl = `${SITE_URL}${cleanPath}`;
 
   return {
-    title,
+    title: rawTitle,
     description,
-    alternates: { canonical: url },
+    alternates: alternatesFor(canonicalUrl),
+    robots: hasFacetOrPage
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     openGraph: {
-      title,
+      title: `${rawTitle} | ${SITE_NAME}`,
       description,
-      url,
+      url: canonicalUrl,
       siteName: SITE_NAME,
+      locale: "en_IN",
       type: "website",
+      images: [
+        {
+          url: `${SITE_URL}/banner-shop-mobile-v3.png`,
+          width: 1200,
+          height: 552,
+          alt: `${SITE_NAME} Sustainable Collection`,
+        },
+      ],
     },
     twitter: {
-      card: "summary",
-      title,
+      card: "summary_large_image",
+      title: `${rawTitle} | ${SITE_NAME}`,
       description,
+      images: [`${SITE_URL}/banner-shop-mobile-v3.png`],
     },
   };
 }
 
 export default async function ShopPage({ searchParams }) {
   const sp = await searchParams;
-  const { products, pagination } = await getProducts(sp);
+  const [{ products, pagination }, category] = await Promise.all([
+    getProducts(sp),
+    getCategory(sp?.category),
+  ]);
 
-  return (
-    <>
-      {products.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
+  const cleanPath = category?.slug
+    ? `/shop?category=${encodeURIComponent(category.slug)}`
+    : "/shop";
+  const pageUrl = `${SITE_URL}${cleanPath}`;
+
+  const shopJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: category
+          ? `Eco-Friendly ${category.name} | ${SITE_NAME}`
+          : `Shop Eco Kitchenware, Planters & Homeware | ${SITE_NAME}`,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        ...(products.length > 0
+          ? { mainEntity: { "@id": `${pageUrl}#itemlist` } }
+          : {}),
+      },
+      ...(products.length > 0
+        ? [
+            {
               "@type": "ItemList",
+              "@id": `${pageUrl}#itemlist`,
               itemListElement: products.map((p, idx) => ({
                 "@type": "ListItem",
                 position: idx + 1,
@@ -109,10 +187,40 @@ export default async function ShopPage({ searchParams }) {
                   p.colors?.[0]?.images?.[0]?.original ||
                   p.colors?.[0]?.images?.[0]?.card,
               })),
-            }),
-          }}
-        />
-      )}
+            },
+          ]
+        : []),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Shop",
+            item: `${SITE_URL}/shop`,
+          },
+          ...(category?.slug
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: category.name,
+                  item: pageUrl,
+                },
+              ]
+            : []),
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(shopJsonLd) }}
+      />
       <ShopPageClient initialProducts={products} initialPagination={pagination} />
     </>
   );

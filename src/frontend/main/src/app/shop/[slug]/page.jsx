@@ -1,15 +1,11 @@
 import ProductDetailClient from "@/components/home/ProductDetailsClient";
-// Set your real API base and domain here
-const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5500/api";
-const API_URL = rawApiUrl.replace(/\/+$/, "").endsWith("/api")
-  ? rawApiUrl.replace(/\/+$/, "")
-  : `${rawApiUrl.replace(/\/+$/, "")}/api`;
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://yourdomain.com";
-const SITE_NAME = "YourStoreName";
+import { SITE_NAME, SITE_URL, alternatesFor, clampText, getApiBase } from "@/lib/seo";
+
+const API_URL = getApiBase();
 
 async function getProduct(slug) {
   try {
-    const res = await fetch(`${API_URL}/product/${slug}`, {
+    const res = await fetch(`${API_URL}/product/${encodeURIComponent(slug)}`, {
       next: { revalidate: 60 },
     });
     if (!res.ok) return null;
@@ -21,6 +17,23 @@ async function getProduct(slug) {
   }
 }
 
+function buildProductTitle(product) {
+  if (product.metaTitle) {
+    return clampText(
+      product.metaTitle.replace(/\s*\|\s*Green\s*Fibre$/i, ""),
+      46,
+    );
+  }
+  const catName = product.category?.name;
+  const candidates = [
+    catName ? `${product.name} – Eco ${catName}` : `${product.name} – Eco Rice Husk`,
+    product.name,
+  ];
+  return (
+    candidates.find((c) => c.length <= 46) || clampText(product.name, 46)
+  );
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
@@ -28,39 +41,51 @@ export async function generateMetadata({ params }) {
   if (!product) {
     return {
       title: "Product Not Found",
-      description: "This product may have been removed or the link is incorrect.",
+      description:
+        "This product may have been removed or the link is incorrect.",
+      robots: { index: false, follow: false },
     };
   }
 
-  const title = `${product.name} | ${SITE_NAME}`;
-  const description =
-    product.description?.slice(0, 160) ||
-    `Buy ${product.name} online at the best price.${
-      product.category?.name ? ` Shop the ${product.category.name} collection.` : ""
-    }`;
+  const rawTitle = buildProductTitle(product);
+  const categorySegment = product.category?.name
+    ? ` in ${product.category.name}`
+    : "";
+  const description = clampText(
+    product.metaDescription ||
+      product.description ||
+      `Buy ${product.name} online in India from ${SITE_NAME}. Crafted with rice husk bio-composite${categorySegment}.`,
+    158,
+  );
 
   const image =
+    product.ogImage ||
     product.mainImage ||
     product.colors?.[0]?.images?.[0]?.original ||
     product.colors?.[0]?.images?.[0]?.card;
 
-  const url = `${SITE_URL}/shop/${slug}`;
+  const pagePath = `/shop/${slug}`;
+  const canonicalUrl = product.canonicalUrl || `${SITE_URL}${pagePath}`;
 
   return {
-    title,
+    title: rawTitle,
     description,
-    alternates: { canonical: url },
+    alternates: alternatesFor(canonicalUrl),
+    robots: { index: true, follow: true },
     openGraph: {
-      title,
+      title: `${rawTitle} | ${SITE_NAME}`,
       description,
-      url,
+      url: canonicalUrl,
       siteName: SITE_NAME,
+      locale: "en_IN",
       type: "website",
-      images: image ? [{ url: image, width: 800, height: 800, alt: product.name }] : [],
+      images: image
+        ? [{ url: image, width: 800, height: 800, alt: product.name }]
+        : [],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: `${rawTitle} | ${SITE_NAME}`,
       description,
       images: image ? [image] : [],
     },
@@ -71,41 +96,121 @@ export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
 
+  const productUrl = `${SITE_URL}/shop/${slug}`;
+  const price = product
+    ? Number(product.discountedPrice) > 0 &&
+      Number(product.originalPrice) > Number(product.discountedPrice)
+      ? Number(product.discountedPrice)
+      : Number(product.discountedPrice) > 0
+        ? Number(product.discountedPrice)
+        : Number(product.originalPrice) || Number(product.b2cPrice) || 0
+    : 0;
+
+  const images = product
+    ? [
+        product.mainImage,
+        ...(product.colors || []).flatMap((c) =>
+          (c.images || []).map((i) => i.original || i.card),
+        ),
+      ].filter(Boolean)
+    : [];
+
+  const inStock = product
+    ? product.colors?.some((c) => Number(c.stock) > 0) ||
+      Number(product.totalStock) > 0 ||
+      Number(product.stockQuantity) > 0
+    : false;
+
+  const reviewCount = Number(product?.reviewCount) || 0;
+  const averageRating = Number(product?.averageRating) || 0;
+
+  const productJsonLd = product
+    ? {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Product",
+            "@id": `${productUrl}#product`,
+            url: productUrl,
+            name: product.name,
+            description: product.description,
+            sku: product.sku || slug,
+            brand: {
+              "@type": "Brand",
+              name: SITE_NAME,
+              url: SITE_URL,
+            },
+            ...(product.material ? { material: product.material } : {}),
+            ...(product.category?.name
+              ? { category: product.category.name }
+              : {}),
+            ...(images.length > 0 ? { image: [...new Set(images)] } : {}),
+            offers: {
+              "@type": "Offer",
+              url: productUrl,
+              priceCurrency: "INR",
+              price,
+              itemCondition: "https://schema.org/NewCondition",
+              availability: inStock
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+              seller: { "@id": `${SITE_URL}/#organization` },
+            },
+            ...(reviewCount > 0 && averageRating > 0
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: averageRating,
+                    reviewCount,
+                  },
+                }
+              : {}),
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Shop",
+                item: `${SITE_URL}/shop`,
+              },
+              ...(product.category?.slug
+                ? [
+                    {
+                      "@type": "ListItem",
+                      position: 3,
+                      name: product.category.name,
+                      item: `${SITE_URL}/shop?category=${encodeURIComponent(product.category.slug)}`,
+                    },
+                    {
+                      "@type": "ListItem",
+                      position: 4,
+                      name: product.name,
+                      item: productUrl,
+                    },
+                  ]
+                : [
+                    {
+                      "@type": "ListItem",
+                      position: 3,
+                      name: product.name,
+                      item: productUrl,
+                    },
+                  ]),
+            ],
+          },
+        ],
+      }
+    : null;
+
   return (
     <>
-      {product && (
+      {productJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Product",
-              name: product.name,
-              description: product.description,
-              image:
-                product.mainImage ||
-                product.colors?.[0]?.images?.[0]?.original,
-              offers: {
-                "@type": "Offer",
-                priceCurrency: "INR",
-                price: (Number(product.discountedPrice) > 0 && Number(product.originalPrice) > Number(product.discountedPrice))
-                  ? Number(product.discountedPrice)
-                  : (Number(product.discountedPrice) > 0 ? Number(product.discountedPrice) : (Number(product.originalPrice) || 0)),
-                availability: product.colors?.some((c) => c.stock > 0)
-                  ? "https://schema.org/InStock"
-                  : "https://schema.org/OutOfStock",
-              },
-              ...(product.reviewCount
-                ? {
-                    aggregateRating: {
-                      "@type": "AggregateRating",
-                      ratingValue: product.averageRating || 0,
-                      reviewCount: product.reviewCount,
-                    },
-                  }
-                : {}),
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
         />
       )}
       <ProductDetailClient slug={slug} initialProduct={product} />
