@@ -1194,7 +1194,7 @@ export default function AccountPage() {
               {user.profile_image?.original ? (
                 <img
                   src={user.profile_image.original}
-                  alt=""
+                  alt={user?.full_name ? `${user.full_name} profile` : "User profile"}
                   className="h-full w-full object-cover"
                 />
               ) : (

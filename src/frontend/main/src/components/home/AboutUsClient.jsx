@@ -229,7 +229,7 @@ export default function AboutPage() {
             {/* Uncomment when you have the image */}
             <Image
               src="/about-2.png"
-              alt="Our Story"
+              alt="Green Fibre rice husk bio-composite manufacturing story"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -424,7 +424,7 @@ export default function AboutPage() {
             {/* Uncomment when you have the image */}
             <Image
               src="/about-3.jpg"
-              alt="Our Mission"
+              alt="Green Fibre mission for rice husk tableware and sustainable living"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"

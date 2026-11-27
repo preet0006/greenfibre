@@ -401,7 +401,7 @@ export default function SustainabilityPage() {
             {/* Uncomment when you have the image */}
             <Image
               src="/sus-6.jpg"
-              alt="Our Commitments"
+              alt="Green Fibre rice husk sustainability and eco-packaging commitments"
               fill
               className="object-cover"
             />

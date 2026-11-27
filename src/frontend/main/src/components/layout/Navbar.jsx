@@ -677,7 +677,7 @@ export default function Navbar() {
                   {user?.profile_image?.original ? (
                     <Image
                       src={user.profile_image?.original}
-                      alt=""
+                      alt={user?.full_name ? `${user.full_name} profile` : "User profile"}
                       width={20}
                       height={20}
                       className="h-5 w-5 rounded-full object-cover"
@@ -861,7 +861,7 @@ export default function Navbar() {
                     {user?.profile_image?.original ? (
                       <Image
                         src={user.profile_image?.original}
-                        alt=""
+                        alt={user?.full_name ? `${user.full_name} profile` : "User profile"}
                         width={32}
                         height={32}
                         className="h-8 w-8 shrink-0 rounded-full object-cover border border-gray-200"

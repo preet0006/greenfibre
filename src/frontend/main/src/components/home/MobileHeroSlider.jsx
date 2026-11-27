@@ -11,25 +11,25 @@ const SLIDES = [
   {
     id: 1,
     image:
-      "https://res.cloudinary.com/dsebrpcyz/image/upload/v1794983272/Green_Fibre_Eco_Gift_Arrangement_ba4ycx.webp",
+      "https://res.cloudinary.com/dsebrpcyz/image/upload/f_auto,q_auto/v1794983272/Green_Fibre_Eco_Gift_Arrangement_ba4ycx.webp",
     alt: "Green Fibre Sustainable Eco-Friendly Tableware & Essentials Collection",
   },
   {
     id: 2,
     image:
-      "https://res.cloudinary.com/dsebrpcyz/image/upload/v1794983284/Premium_Kraft_Paper_Gift_Set_prfuxv.webp",
+      "https://res.cloudinary.com/dsebrpcyz/image/upload/f_auto,q_auto/v1794983284/Premium_Kraft_Paper_Gift_Set_prfuxv.webp",
     alt: "Green Fibre Premium Kraft Paper Sustainable Gift Hamper Set",
   },
   {
     id: 3,
     image:
-      "https://res.cloudinary.com/dsebrpcyz/image/upload/v1794983323/ChatGPT_Image_Nov_18_2026_11_58_29_AM_osvc3s.webp",
+      "https://res.cloudinary.com/dsebrpcyz/image/upload/f_auto,q_auto/v1794983323/ChatGPT_Image_Nov_18_2026_11_58_29_AM_osvc3s.webp",
     alt: "Green Fibre BioDur Eco Planters & Home Living Essentials",
   },
   {
     id: 4,
     image:
-      "https://res.cloudinary.com/dsebrpcyz/image/upload/v1794983355/ChatGPT_Image_Nov_18_2026_11_59_04_AM_l2ofdm.webp",
+      "https://res.cloudinary.com/dsebrpcyz/image/upload/f_auto,q_auto/v1794983355/ChatGPT_Image_Nov_18_2026_11_59_04_AM_l2ofdm.webp",
     alt: "Green Fibre Upcycled Rice Husk Tableware, Bowls & Bottles",
   },
 ];

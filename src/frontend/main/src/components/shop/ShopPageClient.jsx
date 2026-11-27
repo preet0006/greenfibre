@@ -971,7 +971,7 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
           {/* Desktop & Tablet banner (>= 768px, 100% UNCHANGED) */}
           <div className="hidden md:block">
             <Image
-              src="https://res.cloudinary.com/dsebrpcyz/image/upload/x_0,y_894,w_2172,h_384,c_crop/v1789466045/copy_of_chatgpt_image_sep_15_2026_03_20_44_pm_phfl27.png"
+              src="https://res.cloudinary.com/dsebrpcyz/image/upload/x_0,y_894,w_2172,h_384,c_crop/f_auto,q_auto/v1789466045/copy_of_chatgpt_image_sep_15_2026_03_20_44_pm_phfl27.png"
               alt="Sustainable Living Essentials - Green Fibre Collection"
               width={2172}
               height={384}

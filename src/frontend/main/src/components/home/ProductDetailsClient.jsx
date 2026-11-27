@@ -100,7 +100,7 @@ function ProductDescription({ description }) {
 }
 
 // ── Review Card ───────────────────────────────────────────────
-function ReviewCard({ review }) {
+function ReviewCard({ review, productName }) {
   const [showAllImages, setShowAllImages] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const comment = review.comment || "";
@@ -177,7 +177,11 @@ function ReviewCard({ review }) {
                   >
                     <img
                       src={img.thumbnail || img.original}
-                      alt={`Review ${idx + 1}`}
+                      alt={
+                        productName
+                          ? `${productName} customer review photo ${idx + 1}`
+                          : `Review ${idx + 1}`
+                      }
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -722,7 +726,7 @@ export default function ProductDetailClient({ slug, initialProduct }) {
                   >
                     <img
                       src={img.thumbnail || img.card || img.original}
-                      alt={`Thumbnail ${idx + 1}`}
+                      alt={`${product.name}${currentColor?.name ? ` - ${currentColor.name}` : ""} thumbnail ${idx + 1}`}
                       className="h-full w-full object-cover"
                     />
                   </button>
@@ -741,7 +745,7 @@ export default function ProductDetailClient({ slug, initialProduct }) {
                   src={
                     images[selectedImage].original || images[selectedImage].card
                   }
-                  alt={product.name}
+                  alt={`${product.name}${currentColor?.name ? ` - ${currentColor.name}` : ""} by Green Fibre`}
                   className="h-full w-full object-contain transition-all duration-300"
                 />
               ) : (
@@ -1291,7 +1295,11 @@ export default function ProductDetailClient({ slug, initialProduct }) {
                 ) : (
                   <div className="space-y-4 max-h-[480px] overflow-y-auto pr-1">
                     {allReviews.map((review) => (
-                      <ReviewCard key={review._id} review={review} />
+                      <ReviewCard
+                        key={review._id}
+                        review={review}
+                        productName={product.name}
+                      />
                     ))}
                   </div>
                 )}

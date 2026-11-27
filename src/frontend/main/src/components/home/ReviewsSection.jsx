@@ -77,7 +77,11 @@ function ReviewCard({ review, index }) {
               >
                 <Image
                   src={image.thumbnail || image.original}
-                  alt={`Review image ${idx + 1}`}
+                  alt={
+                    review.product?.name
+                      ? `${review.product.name} review image ${idx + 1}`
+                      : `Green Fibre review image ${idx + 1}`
+                  }
                   fill
                   className={`object-cover transition-all duration-300 ${
                     imageLoaded ? "opacity-100" : "opacity-0"
