@@ -41,8 +41,8 @@ export default function MobileHeroSlider() {
 
   return (
     <div className="relative w-full">
-      {/* Full-Width Responsive Image Banner Slider */}
-      <div className="relative w-full h-[clamp(400px,56svh,540px)] min-h-[400px] max-h-[540px] overflow-hidden bg-gray-900 shadow-sm">
+      {/* Tall Full-Width Image Banner Slider (object-cover, text centered on top) */}
+      <div className="relative w-full h-[clamp(420px,56svh,540px)] min-h-[420px] max-h-[540px] overflow-hidden bg-white shadow-sm">
         <Swiper
           modules={[Autoplay]}
           onSwiper={(swiper) => {
@@ -89,25 +89,27 @@ export default function MobileHeroSlider() {
           ))}
         </Swiper>
 
-        {/* Editorial Headline & Copy Overlay (non-blocking for swipe) */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 sm:px-6 pt-24 pb-4 text-left">
+        {/* Middle Left-Aligned Editorial Overlay (brand green-600 match, non-blocking for swipe) */}
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-center items-start bg-gradient-to-r from-white/92 via-white/68 via-[50%] to-transparent px-5 sm:px-8 pb-6 text-left">
           <p
-            className="text-[34px] min-[390px]:text-[38px] font-bold tracking-tight text-white leading-[1.08] drop-shadow-sm"
+            className="text-[32px] min-[390px]:text-[36px] font-bold tracking-tight text-gray-900 leading-[1.08]"
             style={{
               fontFamily: "var(--font-cormorant, 'Cormorant Garamond', serif)",
             }}
           >
             From Crop Stubble to{" "}
-            <span className="text-emerald-300 block">Sustainable Luxury</span>
+            <span className="text-green-600 block">Sustainable Luxury</span>
           </p>
-          <p className="mt-2 text-[15px] leading-relaxed font-normal text-white/95 max-w-[34ch] drop-shadow-xs">
+          <p className="mt-2.5 text-sm min-[390px]:text-[15px] leading-relaxed font-normal text-gray-800 max-w-[30ch]">
             Eco-luxury essentials crafted from crop residue — turning
             agricultural waste into durable homeware.
           </p>
+        </div>
 
-          {/* Crisp Pagination Indicator ABOVE Scrim */}
+        {/* Centered Bottom Pagination Pill */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
           <div
-            className="pointer-events-auto mt-3 inline-flex items-center gap-1.5"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-black/30 backdrop-blur-xs px-2.5 py-1.5"
             role="tablist"
             aria-label="Hero slides"
           >
@@ -120,11 +122,10 @@ export default function MobileHeroSlider() {
                   aria-label={`Show slide ${idx + 1}`}
                   aria-selected={isActive}
                   onClick={() => swiperRef.current?.slideToLoop(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? "w-6 bg-emerald-300"
-                      : "w-1.5 bg-white/55 hover:bg-white/80"
-                  }`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${isActive
+                      ? "w-5 bg-green-400"
+                      : "w-1.5 bg-white/75 hover:bg-white"
+                    }`}
                 />
               );
             })}
