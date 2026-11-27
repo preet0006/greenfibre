@@ -80,20 +80,131 @@ function buildCategoryTitle(categoryName) {
   return candidates.find((c) => c.length <= 46) || clampText(categoryName, 46);
 }
 
+function normalizeSentence(text) {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  return /[.!?]$/.test(clean) ? clean : `${clean}.`;
+}
+
+function trimSentenceOrWord(raw, maxLen = 160) {
+  const clean = (raw || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  if (clean.length <= maxLen) return clean;
+  const sentences = clean.split(/(?<=[.!?])\s+/);
+  let fitted = "";
+  for (const s of sentences) {
+    const next = fitted ? `${fitted} ${s}` : s;
+    if (next.length <= maxLen) fitted = next;
+    else break;
+  }
+  if (fitted.length >= 60) return fitted;
+  return clampText(clean, maxLen);
+}
+
+function descriptionTags(text) {
+  const lower = text.toLowerCase();
+  const tags = new Set();
+  if (lower.includes("green fibre")) tags.add("brand");
+  if (lower.includes("rice husk") || lower.includes("crop-waste")) tags.add("material");
+  if (lower.includes("food-safe")) tags.add("safe");
+  if (lower.includes("india") || lower.includes("nationwide")) tags.add("india");
+  if (lower.includes("deliver") || lower.includes("shipped")) tags.add("delivery");
+  if (lower.includes("reus") || lower.includes("everyday")) tags.add("reuse");
+  return tags;
+}
+
 function buildCategoryDescription(category) {
-  if (category.metaDescription) {
-    return clampText(category.metaDescription, 158);
+  const raw =
+    category.metaDescription ||
+    category.description ||
+    `Explore eco-friendly ${category.name} crafted from upcycled rice husk bio-composites.`;
+  const lead = normalizeSentence(trimSentenceOrWord(raw, 160));
+  if (lead.length >= 150 && lead.length <= 160) return lead;
+
+  const closingParts = [
+    {
+      text: "Crafted with upcycled rice husk bio-composites by Green Fibre for everyday homes.",
+      tags: ["material", "brand", "reuse"],
+    },
+    {
+      text: "Shop durable Green Fibre essentials with reliable delivery across India.",
+      tags: ["brand", "delivery", "india"],
+    },
+    {
+      text: "Crafted by Green Fibre for everyday reuse across Indian homes.",
+      tags: ["brand", "reuse", "india"],
+    },
+    {
+      text: "Shop durable Green Fibre essentials crafted with food-safe design in India.",
+      tags: ["brand", "safe", "india"],
+    },
+    {
+      text: "Shop durable Green Fibre essentials across India.",
+      tags: ["brand", "india"],
+    },
+    {
+      text: "Shop Green Fibre essentials crafted with food-safe design.",
+      tags: ["brand", "safe"],
+    },
+    {
+      text: "Built with food-safe design for everyday Indian homes.",
+      tags: ["safe", "reuse", "india"],
+    },
+    {
+      text: "Shop at Green Fibre with delivery across India.",
+      tags: ["brand", "delivery", "india"],
+    },
+    {
+      text: "Pan-India home delivery available.",
+      tags: ["delivery", "india"],
+    },
+    {
+      text: "Food-safe design for daily use.",
+      tags: ["safe", "reuse"],
+    },
+    {
+      text: "Durable design for daily reuse.",
+      tags: ["reuse"],
+    },
+  ];
+
+  const baseTags = descriptionTags(lead);
+  const fitsWithoutRepeat = (usedTags, part) =>
+    !part.tags.some((t) => usedTags.has(t));
+
+  if (lead.length < 150) {
+    for (const p1 of closingParts) {
+      if (!fitsWithoutRepeat(baseTags, p1)) continue;
+      const single = `${lead} ${p1.text}`;
+      if (single.length >= 150 && single.length <= 160) return single;
+    }
+    for (const p1 of closingParts) {
+      if (!fitsWithoutRepeat(baseTags, p1)) continue;
+      const mid = `${lead} ${p1.text}`;
+      if (mid.length >= 150) continue;
+      const midTags = new Set([...baseTags, ...p1.tags]);
+      for (const p2 of closingParts) {
+        if (!fitsWithoutRepeat(midTags, p2)) continue;
+        const pair = `${mid} ${p2.text}`;
+        if (pair.length >= 150 && pair.length <= 160) return pair;
+      }
+    }
+    let assembled = lead;
+    let usedTags = baseTags;
+    for (const part of closingParts) {
+      if (!fitsWithoutRepeat(usedTags, part)) continue;
+      if (assembled.length + 1 + part.text.length <= 160) {
+        assembled = `${assembled} ${part.text}`;
+        usedTags = new Set([...usedTags, ...part.tags]);
+        if (assembled.length >= 150) return assembled;
+      }
+    }
+    if (assembled.length > lead.length) return assembled;
   }
-  const suffix = ` Shop durable, food-safe essentials from Green Fibre with delivery across India.`;
-  const base = category.description ? category.description.trim() : "";
-  if (base.length >= 135) return clampText(base, 158);
-  if (base) {
-    const joined = base.endsWith(".") ? `${base}${suffix}` : `${base}.${suffix}`;
-    return clampText(joined, 158);
-  }
-  return clampText(
-    `Shop eco-friendly ${category.name} crafted with rice husk bio-composites by Green Fibre. Food-safe design & durable essentials delivered across India.`,
-    158,
+
+  return trimSentenceOrWord(
+    `Shop eco-friendly ${category.name} crafted with rice husk bio-composites by Green Fibre. Durable food-safe design with delivery across India.`,
+    160,
   );
 }
 
