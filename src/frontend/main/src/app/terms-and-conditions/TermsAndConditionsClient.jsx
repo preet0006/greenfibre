@@ -164,7 +164,7 @@ export default function TermsAndConditionsPage() {
       content: [
         {
           subtitle: "Jurisdiction",
-          text: "These Terms and Conditions are governed by and construed in accordance with the laws of India. Any disputes arising from these terms shall be subject to the exclusive jurisdiction of courts in [Your City], India.",
+          text: "These Terms and Conditions are governed by and construed in accordance with the laws of India. Any disputes arising from these terms shall be subject to the exclusive jurisdiction of courts in Greater Noida, Uttar Pradesh (Plot no: 334, Udyog Kendra 2, Ecotech III, Greater Noida, Uttar Pradesh 201306), India.",
         },
         {
           subtitle: "Dispute Resolution",
@@ -332,11 +332,11 @@ export default function TermsAndConditionsPage() {
                 </p>
                 <div className="space-y-2">
                   <a
-                    href="mailto:support@greenfibre.com"
+                    href="mailto:info@greenfibre.org"
                     className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-medium transition-colors"
                   >
                     <Mail className="w-4 h-4" />
-                    support@greenfibre.com
+                    info@greenfibre.org
                   </a>
                 </div>
               </div>

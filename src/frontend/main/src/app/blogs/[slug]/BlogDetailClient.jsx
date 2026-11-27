@@ -299,7 +299,7 @@ export default function BlogDetailPage() {
             remarkPlugins={[remarkGfm]}
             components={{
               h1: ({ node, ...props }) => (
-                <h1 className="scroll-mt-24" {...props} />
+                <h2 className="scroll-mt-24" {...props} />
               ),
 
               h2: ({ node, ...props }) => (

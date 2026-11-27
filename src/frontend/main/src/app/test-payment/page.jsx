@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import TestPaymentClient from "./TestPaymentClient";
 
 export const metadata = {
@@ -11,5 +12,9 @@ export const metadata = {
 };
 
 export default function TestPaymentPage() {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
   return <TestPaymentClient />;
 }

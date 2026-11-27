@@ -375,11 +375,11 @@ export default function ShippingPolicyPage() {
                   your order, our customer support team is here to help.
                 </p>
                 <a
-                  href="mailto:support@greenfibre.com"
+                  href="mailto:info@greenfibre.org"
                   className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-medium transition-colors"
                 >
                   <Mail className="w-4 h-4" />
-                  support@greenfibre.com
+                  info@greenfibre.org
                 </a>
               </div>
             </div>

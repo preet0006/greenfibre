@@ -213,7 +213,7 @@ function OrderFailedPageInner() {
                 </h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <a
-                    href="tel:+911234567890"
+                    href="tel:+919217328777"
                     className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 transition-all hover:border-green-200 hover:bg-green-50"
                   >
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100">
@@ -222,12 +222,12 @@ function OrderFailedPageInner() {
                     <div>
                       <p className="text-xs text-gray-500">Call us</p>
                       <p className="text-sm font-semibold text-gray-900">
-                        +91 123 456 7890
+                        +91 9217328777
                       </p>
                     </div>
                   </a>
                   <a
-                    href="mailto:support@greenfibre.com"
+                    href="mailto:info@greenfibre.org"
                     className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 transition-all hover:border-green-200 hover:bg-green-50"
                   >
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100">
@@ -236,7 +236,7 @@ function OrderFailedPageInner() {
                     <div>
                       <p className="text-xs text-gray-500">Email us</p>
                       <p className="text-sm font-semibold text-gray-900">
-                        support@greenfibre.com
+                        info@greenfibre.org
                       </p>
                     </div>
                   </a>

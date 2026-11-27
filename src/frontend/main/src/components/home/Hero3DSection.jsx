@@ -38,7 +38,7 @@ export default function Hero3DSection({
           {/* 1. Header Story on Top: Headline + Paragraph */}
           <div className="space-y-1.5 text-left">
             {/* Main Headline */}
-            <h1
+            <p
               className="text-[28px] xs:text-[32px] font-bold tracking-tight text-gray-900 leading-[1.12]"
               style={{
                 fontFamily: "var(--font-cormorant, 'Cormorant Garamond', serif)",
@@ -46,7 +46,7 @@ export default function Hero3DSection({
             >
               From Crop Stubble to{" "}
               <span className="text-green-600 block">Sustainable Luxury</span>
-            </h1>
+            </p>
 
             {/* Description Paragraph */}
             <p className="text-gray-600 text-xs xs:text-[13px] leading-relaxed font-normal">
