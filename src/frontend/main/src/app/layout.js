@@ -171,6 +171,18 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${cormorantGaramond.variable} ${inter.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-M4W47L2N"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());",
+          }}
+        />
+      </head>
       <body
         className="min-h-full flex flex-col bg-white text-gray-900"
         style={{ fontFamily: "var(--font-inter, 'Inter', sans-serif)" }}
