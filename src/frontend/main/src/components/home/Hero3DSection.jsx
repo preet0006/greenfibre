@@ -17,7 +17,7 @@ export default function Hero3DSection({
   modelUrl = process.env.NEXT_PUBLIC_HERO_3D_MODEL_URL || "https://res.cloudinary.com/dsebrpcyz/image/upload/v1789734715/bottle_xg3utw.glb",
 }) {
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-b from-green-50/60 via-white to-green-50/30 text-gray-900 border-b border-green-100 py-6 sm:py-8 lg:py-10">
+    <section className="relative w-full overflow-hidden bg-gradient-to-b from-green-50/60 via-white to-green-50/30 text-gray-900 border-b border-green-100 pt-0 pb-4 lg:py-10">
       {/* Soft Ambient Light Green Glow */}
       <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-green-200/30 blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 -right-32 w-80 h-80 rounded-full bg-emerald-100/40 blur-3xl pointer-events-none" />
@@ -32,50 +32,32 @@ export default function Hero3DSection({
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* ================= MOBILE HERO (Heading on Top, 16:9 Swiper Slider Below) ================= */}
-        <div className="lg:hidden space-y-3">
-          {/* 1. Header Story on Top: Headline + Paragraph */}
-          <div className="space-y-1.5 text-left">
-            {/* Main Headline */}
-            <p
-              className="text-[28px] xs:text-[32px] font-bold tracking-tight text-gray-900 leading-[1.12]"
-              style={{
-                fontFamily: "var(--font-cormorant, 'Cormorant Garamond', serif)",
-              }}
-            >
-              From Crop Stubble to{" "}
-              <span className="text-green-600 block">Sustainable Luxury</span>
-            </p>
+      {/* ================= MOBILE HERO (Full-Width Slider + Benefit Pills) ================= */}
+      <div className="lg:hidden relative z-10 space-y-3.5">
+        <MobileHeroSlider />
 
-            {/* Description Paragraph */}
-            <p className="text-gray-600 text-xs xs:text-[13px] leading-relaxed font-normal">
-              Eco-luxury home essentials crafted from crop residues — turning agricultural waste into beautiful, durable products for a cleaner, greener planet.
-            </p>
-          </div>
-
-          {/* 2. Wide 16:9 Swiper Banner Slider (Zero 3D Model on Mobile) */}
-          <MobileHeroSlider />
-
-          {/* 3. Benefit icons in a compact horizontal row */}
-          <div className="grid grid-cols-3 gap-1 rounded-2xl border border-green-200/70 bg-white/90 p-2 shadow-2xs text-center min-w-0">
-            <div className="flex items-center justify-center gap-1 text-[10px] xs:text-[11px] font-semibold text-gray-800 min-w-0">
-              <Leaf className="h-3 w-3 text-green-600 shrink-0" />
+        {/* Benefit icons in a compact horizontal row */}
+        <div className="px-4 sm:px-6">
+          <div className="grid grid-cols-3 items-center gap-1 rounded-2xl border border-green-200/70 bg-white/90 px-2 py-2.5 shadow-2xs text-center min-w-0">
+            <div className="flex items-center justify-center gap-1.5 text-[11px] min-[390px]:text-xs font-semibold text-gray-800 min-w-0">
+              <Leaf className="h-3.5 w-3.5 text-green-600 shrink-0" />
               <span className="truncate">Eco-friendly</span>
             </div>
-            <div className="flex items-center justify-center gap-1 text-[10px] xs:text-[11px] font-semibold text-gray-800 border-x border-gray-100 px-0.5 min-w-0">
-              <ShieldCheck className="h-3 w-3 text-green-600 shrink-0" />
+            <div className="flex items-center justify-center gap-1.5 text-[11px] min-[390px]:text-xs font-semibold text-gray-800 border-x border-gray-100 px-1 min-w-0">
+              <ShieldCheck className="h-3.5 w-3.5 text-green-600 shrink-0" />
               <span className="truncate">Durable</span>
             </div>
-            <div className="flex items-center justify-center gap-1 text-[10px] xs:text-[11px] font-semibold text-gray-800 min-w-0">
-              <Sparkles className="h-3 w-3 text-green-600 shrink-0" />
+            <div className="flex items-center justify-center gap-1.5 text-[11px] min-[390px]:text-xs font-semibold text-gray-800 min-w-0">
+              <Sparkles className="h-3.5 w-3.5 text-green-600 shrink-0" />
               <span className="truncate">Sustainable</span>
             </div>
           </div>
         </div>
+      </div>
 
+      <div className="hidden lg:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* ================= DESKTOP HERO (100% UNCHANGED) ================= */}
-        <div className="hidden lg:grid lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center">
 
           {/* ================= LEFT COLUMN: COMPACT CLEAN EDITORIAL ================= */}
           <div className="lg:col-span-7 space-y-4 sm:space-y-5 text-left">

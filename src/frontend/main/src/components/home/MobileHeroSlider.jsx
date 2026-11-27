@@ -37,8 +37,8 @@ const SLIDES = [
 export default function MobileHeroSlider() {
   return (
     <div className="relative w-full">
-      {/* 16:9 Pure Image Banner Slider Card */}
-      <div className="relative w-full aspect-[16/9.5] xs:aspect-[16/9] rounded-2xl overflow-hidden bg-white shadow-md border border-green-100/90">
+      {/* Full-Width Responsive Image Banner Slider */}
+      <div className="relative w-full h-[clamp(380px,53svh,540px)] min-h-[380px] max-h-[540px] overflow-hidden bg-white shadow-sm">
         <Swiper
           modules={[Autoplay]}
           slidesPerView={1}
@@ -65,8 +65,8 @@ export default function MobileHeroSlider() {
                   fill
                   priority={idx < 2}
                   loading={idx < 2 ? "eager" : "lazy"}
-                  className="object-cover w-full h-full"
-                  sizes="(max-width: 768px) 100vw, 600px"
+                  className="object-cover object-center w-full h-full"
+                  sizes="(max-width: 1024px) 100vw, 600px"
                 />
               </Link>
             </SwiperSlide>
@@ -76,6 +76,11 @@ export default function MobileHeroSlider() {
 
       {/* Scoped CSS for Butter-Smooth Swiper Gliding */}
       <style jsx global>{`
+        .mobile-hero-swiper,
+        .mobile-hero-swiper .swiper-wrapper,
+        .mobile-hero-swiper .swiper-slide {
+          height: 100%;
+        }
         .mobile-hero-swiper .swiper-wrapper {
           transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1) !important;
         }
