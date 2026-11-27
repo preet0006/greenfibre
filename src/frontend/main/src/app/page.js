@@ -13,7 +13,7 @@ export const metadata = {
     absolute: "Green Fibre | Eco-Friendly Kitchenware & Planters India",
   },
   description:
-    "Shop eco-friendly kitchenware, rice husk planters, drinkware & sustainable home essentials crafted in India by Green Fibre. Durable, BPA-free & food-safe.",
+    "Shop eco-friendly kitchenware, rice husk planters, drinkware & sustainable home essentials crafted in India by Green Fibre. Durable, food-safe design.",
   alternates: alternatesFor("/"),
   openGraph: {
     title: "Green Fibre | Eco-Friendly Kitchenware & Planters India",

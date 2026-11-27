@@ -43,7 +43,7 @@ export const metadata = {
   },
   metadataBase: new URL(SITE_URL),
   description:
-    "Shop eco-friendly kitchenware, rice husk planters, drinkware & sustainable home essentials crafted in India by Green Fibre. Durable, BPA-free & food-safe.",
+    "Shop eco-friendly kitchenware, rice husk planters, drinkware & sustainable home essentials crafted in India by Green Fibre. Durable, food-safe design.",
   keywords: [
     "Green Fibre",
     "Greenfibre",
@@ -55,7 +55,7 @@ export const metadata = {
     "reusable bottles",
     "microwave safe mugs",
     "dishwasher safe",
-    "bpa free",
+    "food-safe design",
   ],
   icons: {
     icon: [

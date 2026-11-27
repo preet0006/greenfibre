@@ -84,7 +84,7 @@ export default function AboutPage() {
     { number: "20+", label: "Rice Husk Products" },
     { number: "7", label: "Core Collections" },
     { number: "Pan-India", label: "Home Delivery" },
-    { number: "BPA-Free", label: "Reusable Design" },
+    { number: "Food-safe design", label: "Reusable Homeware" },
   ];
 
   return (

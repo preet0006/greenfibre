@@ -158,7 +158,7 @@ export default function Hero3DSection({
               <span className="text-gray-300">•</span>
               <span className="inline-flex items-center gap-1 text-green-700 font-medium">
                 <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
-                BPA Free
+                Food-safe design
               </span>
             </div>
 

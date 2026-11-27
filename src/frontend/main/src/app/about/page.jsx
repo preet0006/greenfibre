@@ -6,12 +6,12 @@ const PAGE_URL = `${SITE_URL}/about`;
 export const metadata = {
   title: "About Rice Husk Eco Kitchenware & Story",
   description:
-    "Learn how Green Fibre in Greater Noida, India crafts durable, BPA-free kitchenware, planters & homeware from upcycled rice husk bio-composite materials.",
+    "Learn how Green Fibre in Greater Noida, India crafts durable planters, homeware & kitchenware with food-safe design from upcycled rice husk bio-composites.",
   alternates: alternatesFor("/about"),
   openGraph: {
     title: "About Rice Husk Eco Kitchenware & Story | Green Fibre",
     description:
-      "Learn how Green Fibre in Greater Noida, India crafts durable, BPA-free kitchenware, planters & homeware from upcycled rice husk.",
+      "Learn how Green Fibre in Greater Noida, India crafts durable kitchenware, planters & homeware with food-safe design from upcycled rice husk.",
     url: PAGE_URL,
     siteName: SITE_NAME,
     type: "website",
@@ -29,7 +29,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "About Rice Husk Eco Kitchenware & Story | Green Fibre",
     description:
-      "Learn how Green Fibre in Greater Noida, India crafts durable, BPA-free kitchenware, planters & homeware from upcycled rice husk.",
+      "Learn how Green Fibre in Greater Noida, India crafts durable kitchenware, planters & homeware with food-safe design from upcycled rice husk.",
     images: [`${SITE_URL}/about-1.jpg`],
   },
   robots: {
@@ -46,7 +46,7 @@ const jsonLd = [
     url: PAGE_URL,
     name: "About Rice Husk Eco Kitchenware & Story | Green Fibre",
     description:
-      "Learn how Green Fibre in Greater Noida, India crafts durable, BPA-free kitchenware, planters & homeware from upcycled rice husk bio-composite materials.",
+      "Learn how Green Fibre in Greater Noida, India crafts durable planters, homeware & kitchenware with food-safe design from upcycled rice husk bio-composites.",
     inLanguage: "en-IN",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#organization` },

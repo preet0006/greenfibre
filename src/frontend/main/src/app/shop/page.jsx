@@ -92,7 +92,7 @@ function buildCategoryDescription(category) {
     return clampText(joined, 158);
   }
   return clampText(
-    `Shop eco-friendly ${category.name} crafted with rice husk bio-composites by Green Fibre. Durable, BPA-free everyday essentials delivered across India.`,
+    `Shop eco-friendly ${category.name} crafted with rice husk bio-composites by Green Fibre. Food-safe design & durable essentials delivered across India.`,
     158,
   );
 }
@@ -119,7 +119,7 @@ export async function generateMetadata({ searchParams }) {
 
   const description = category
     ? buildCategoryDescription(category)
-    : "Browse Green Fibre's eco-friendly rice husk kitchenware, durable planters, bottles, mugs & gift hampers in India. BPA-free, food-safe everyday essentials.";
+    : "Browse Green Fibre's eco-friendly rice husk kitchenware, durable planters, bottles, mugs & gift hampers in India. Food-safe design for everyday essentials.";
 
   const cleanPath = category?.slug
     ? `/shop?category=${encodeURIComponent(category.slug)}`

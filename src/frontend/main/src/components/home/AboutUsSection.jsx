@@ -218,8 +218,8 @@ export default function AboutUsSection() {
                     <Users className="h-6 w-6 text-green-600" />
                   </div>
                 </div>
-                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">BPA-Free</p>
-                <p className="text-xs text-gray-600 sm:text-sm">Food-Grade Material</p>
+                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">Food-safe design</p>
+                <p className="text-xs text-gray-600 sm:text-sm">Everyday Homeware</p>
               </div>
             </div>
 
