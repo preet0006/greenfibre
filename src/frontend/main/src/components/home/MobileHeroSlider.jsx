@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -36,21 +35,12 @@ const SLIDES = [
 ];
 
 export default function MobileHeroSlider() {
-  const swiperRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
   return (
     <div className="relative w-full">
       {/* Tall Full-Width Image Banner Slider (object-cover, text centered on top) */}
       <div className="relative w-full h-[clamp(420px,56svh,540px)] min-h-[420px] max-h-[540px] overflow-hidden bg-white shadow-sm">
         <Swiper
           modules={[Autoplay]}
-          onSwiper={(swiper) => {
-            swiperRef.current = swiper;
-          }}
-          onSlideChange={(swiper) => {
-            setActiveIndex(swiper.realIndex);
-          }}
           slidesPerView={1}
           spaceBetween={0}
           loop={true}
@@ -89,10 +79,10 @@ export default function MobileHeroSlider() {
           ))}
         </Swiper>
 
-        {/* Middle Left-Aligned Editorial Overlay (brand green-600 match, non-blocking for swipe) */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-center items-start bg-gradient-to-r from-white/92 via-white/68 via-[50%] to-transparent px-5 sm:px-8 pb-6 text-left">
+        {/* Middle Left-Aligned Editorial Overlay (subtle mist, non-blocking for swipe) */}
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-center items-start bg-gradient-to-r from-white/55 via-white/38 via-58% to-transparent px-5 sm:px-8 text-left">
           <p
-            className="text-[32px] min-[390px]:text-[36px] font-bold tracking-tight text-gray-900 leading-[1.08]"
+            className="text-[32px] min-[390px]:text-[36px] font-bold tracking-tight text-gray-700 leading-[1.08] [text-shadow:0_0_12px_rgba(255,255,255,0.95),0_1px_3px_rgba(255,255,255,0.9)]"
             style={{
               fontFamily: "var(--font-cormorant, 'Cormorant Garamond', serif)",
             }}
@@ -100,36 +90,10 @@ export default function MobileHeroSlider() {
             From Crop Stubble to{" "}
             <span className="text-green-600 block">Sustainable Luxury</span>
           </p>
-          <p className="mt-2.5 text-sm min-[390px]:text-[15px] leading-relaxed font-normal text-gray-800 max-w-[30ch]">
+          <p className="mt-2.5 text-sm min-[390px]:text-[15px] leading-relaxed font-medium text-gray-600 max-w-[30ch] [text-shadow:0_0_10px_rgba(255,255,255,1),0_1px_3px_rgba(255,255,255,0.95)]">
             Eco-luxury essentials crafted from crop residue — turning
             agricultural waste into durable homeware.
           </p>
-        </div>
-
-        {/* Centered Bottom Pagination Pill */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
-          <div
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-black/30 backdrop-blur-xs px-2.5 py-1.5"
-            role="tablist"
-            aria-label="Hero slides"
-          >
-            {SLIDES.map((slide, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  aria-label={`Show slide ${idx + 1}`}
-                  aria-selected={isActive}
-                  onClick={() => swiperRef.current?.slideToLoop(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${isActive
-                      ? "w-5 bg-green-400"
-                      : "w-1.5 bg-white/75 hover:bg-white"
-                    }`}
-                />
-              );
-            })}
-          </div>
         </div>
       </div>
 
