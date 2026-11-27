@@ -195,8 +195,7 @@ export default function LoginPage() {
 
               <p className="text-lg leading-relaxed text-gray-600">
                 Your destination for eco-friendly products and sustainable
-                living. Join thousands of conscious consumers making a positive
-                impact on our planet.
+                living. Discover mindful homeware crafted for everyday use.
               </p>
 
               {/* Stats */}
@@ -209,9 +208,9 @@ export default function LoginPage() {
                         "var(--font-cormorant, 'Cormorant Garamond', serif)",
                     }}
                   >
-                    100k+
+                    7
                   </p>
-                  <p className="text-sm text-gray-600 mt-1">Happy Customers</p>
+                  <p className="text-sm text-gray-600 mt-1">Collections</p>
                 </div>
                 <div>
                   <p
@@ -221,7 +220,7 @@ export default function LoginPage() {
                         "var(--font-cormorant, 'Cormorant Garamond', serif)",
                     }}
                   >
-                    500+
+                    20+
                   </p>
                   <p className="text-sm text-gray-600 mt-1">Eco Products</p>
                 </div>
@@ -235,7 +234,7 @@ export default function LoginPage() {
                   >
                     100%
                   </p>
-                  <p className="text-sm text-gray-600 mt-1">Sustainable</p>
+                  <p className="text-sm text-gray-600 mt-1">Conscious Craft</p>
                 </div>
               </div>
             </div>
@@ -422,9 +421,9 @@ export default function LoginPage() {
                       "var(--font-cormorant, 'Cormorant Garamond', serif)",
                   }}
                 >
-                  100k+
+                  7
                 </p>
-                <p className="text-xs text-gray-600 mt-1">Customers</p>
+                <p className="text-xs text-gray-600 mt-1">Collections</p>
               </div>
               <div className="text-center">
                 <p
@@ -434,7 +433,7 @@ export default function LoginPage() {
                       "var(--font-cormorant, 'Cormorant Garamond', serif)",
                   }}
                 >
-                  500+
+                  20+
                 </p>
                 <p className="text-xs text-gray-600 mt-1">Products</p>
               </div>
@@ -448,7 +447,7 @@ export default function LoginPage() {
                 >
                   100%
                 </p>
-                <p className="text-xs text-gray-600 mt-1">Sustainable</p>
+                <p className="text-xs text-gray-600 mt-1">Conscious Craft</p>
               </div>
             </motion.div>
           </motion.div>

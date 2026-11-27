@@ -235,7 +235,7 @@ export default function RegisterPage() {
               {/* Benefits */}
               <div className="mt-12 space-y-4">
                 {[
-                  "Access to 100+ sustainable products",
+                  "Rice husk sustainable kitchen & home products",
                   "Exclusive member discounts and offers",
                   "Track your environmental impact",
                   "Join a community of conscious consumers",
@@ -463,7 +463,7 @@ export default function RegisterPage() {
               </p>
               <div className="space-y-3">
                 {[
-                  "500+ sustainable products",
+                  "Rice husk sustainable products",
                   "Exclusive member discounts",
                   "Track environmental impact",
                 ].map((benefit, idx) => (

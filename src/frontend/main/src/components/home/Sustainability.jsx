@@ -28,30 +28,30 @@ export default function SustainabilityPage() {
   const impactMetrics = [
     {
       icon: TreePine,
-      number: "250,000+",
-      label: "Trees Planted",
-      description: "One tree planted for every order",
+      number: "Crop Waste",
+      label: "Rice Husk Upcycled",
+      description: "Reimagining agricultural residue",
       color: "green",
     },
     {
       icon: Recycle,
-      number: "100%",
+      number: "Reusable",
       label: "Recyclable Packaging",
-      description: "Zero plastic, all biodegradable",
+      description: "Designed for durable protection",
       color: "green",
     },
     {
       icon: Wind,
-      number: "Carbon Neutral",
-      label: "Operations",
-      description: "Net-zero carbon emissions",
+      number: "Low Waste",
+      label: "Conscious Operations",
+      description: "Focused on plastic reduction",
       color: "green",
     },
     {
       icon: Droplet,
-      number: "50M+",
-      label: "Liters Water Saved",
-      description: "Through sustainable products",
+      number: "Durable",
+      label: "Built for Reuse",
+      description: "Long-lasting everyday essentials",
       color: "green",
     },
   ];
@@ -61,96 +61,71 @@ export default function SustainabilityPage() {
       icon: Leaf,
       title: "Rice Husk Agricultural Upcycling",
       description:
-        "Every harvest, millions of tons of rice husk (the hard protective hull of rice grains) are burned in fields, polluting our air with smog. We rescue this agricultural byproduct and blend it with recyclable polymers to reduce virgin plastic usage by 40%+ while creating stronger, heat-resistant homeware.",
-      impact: "Replaces 40%+ virgin plastic & prevents crop stubble burning",
+        "Every harvest, rice husk (the hard protective hull of rice grains) is often burned in fields as farm waste. We blend upcycled rice husk with durable polymers to reduce virgin plastic usage while crafting heat-resistant homeware.",
+      impact: "Reduces virgin plastic & repurposes agricultural husk",
       image: "sus-6.jpg",
     },
     {
       icon: TreePine,
-      title: "Reforestation Program",
+      title: "Green Community Initiatives",
       description:
-        "For every order placed, we plant one tree in partnership with environmental organizations across India. Our goal is to plant 1 million trees by 2025.",
-      impact: "250,000 trees planted since 2020",
+        "We support local tree plantation and environmental awareness initiatives across India alongside promoting reusable household products.",
+      impact: "Supporting greener communities across India",
       image: "sus-1.jpg",
     },
     {
       icon: Package,
-      title: "Zero-Waste Packaging",
+      title: "Responsible Packaging",
       description:
-        "All our packaging is made from 100% recycled and biodegradable materials. We've eliminated plastic completely and use plant-based inks for printing.",
-      impact: "500+ tons of plastic avoided",
+        "Our packaging prioritizes recyclable paper-based and reusable protective materials to cut down single-use packaging waste.",
+      impact: "Recyclable and minimal protective packaging",
       image: "sus-2.jpg",
     },
     {
       icon: Wind,
-      title: "Carbon-Neutral Delivery",
+      title: "Efficient Pan-India Logistics",
       description:
-        "We partner with eco-conscious courier services and offset 100% of carbon emissions from shipping through verified carbon credit programs.",
-      impact: "10,000 tons CO₂ offset annually",
+        "We partner with reliable courier networks from our Greater Noida facility to deliver sustainable essentials responsibly across India.",
+      impact: "Consolidated fulfillment from Greater Noida, India",
       image: "sus-3.jpg",
     },
     {
       icon: Droplet,
-      title: "Water Conservation",
+      title: "Resource-Conscious Manufacturing",
       description:
-        "Our products are sourced from manufacturers using water-efficient processes. We prioritize suppliers who implement water recycling systems.",
-      impact: "50M+ liters of water saved",
+        "We continually refine our moulding and compounding workflows to conserve energy and minimize manufacturing scrap.",
+      impact: "Resource-conscious production workflows",
       image: "sus-4.avif",
     },
     {
       icon: Recycle,
-      title: "Circular Economy",
+      title: "Circular Product Design",
       description:
-        "We encourage product returns for recycling and upcycling. Items that can't be resold are broken down and repurposed responsibly.",
-      impact: "95% waste diversion rate",
+        "Our tableware, drinkware, and planters are engineered for long-term repeated everyday use as durable alternatives to disposable plastics.",
+      impact: "Engineered for long-term reuse",
       image: "sus-5.avif",
     },
   ];
 
   const certifications = [
-    { name: "Carbon Neutral Certified", icon: Wind },
-    { name: "Plastic Free", icon: Recycle },
-    { name: "Ethical Trade", icon: Heart },
-    { name: "100% Sustainable", icon: Leaf },
+    { name: "Rice Husk Composite", icon: Wind },
+    { name: "Reusable Design", icon: Recycle },
+    { name: "Made in India", icon: Heart },
+    { name: "Conscious Craft", icon: Leaf },
   ];
 
   const commitments = [
-    "Source 100% of products from sustainable and ethical suppliers",
-    "Maintain carbon-neutral operations across our entire supply chain",
-    "Use only biodegradable and recyclable packaging materials",
-    "Plant one tree for every order placed on our platform",
-    "Achieve zero-waste operations by 2025",
-    "Support local communities through fair trade partnerships",
-    "Educate 100,000 people about sustainable living by 2025",
-    "Offset 100% of shipping emissions through verified programs",
+    "Prioritize agricultural crop-residue upcycling in our product range",
+    "Continually reduce virgin plastic content with rice husk composites",
+    "Use recyclable and minimal protective packaging wherever possible",
+    "Design high-durability products built for years of everyday reuse",
+    "Minimize production scrap across our Greater Noida facility",
+    "Maintain transparent product material information for customers",
+    "Promote awareness around plastic-conscious living in India",
+    "Improve packaging and delivery efficiency across our supply chain",
   ];
 
-  const goals2025 = [
-    {
-      icon: TreePine,
-      title: "1 Million Trees",
-      description: "Plant 1 million trees across India",
-      progress: 25,
-    },
-    {
-      icon: Package,
-      title: "Zero Waste",
-      description: "Achieve 100% zero-waste operations",
-      progress: 75,
-    },
-    {
-      icon: Users,
-      title: "1M Community",
-      description: "Build a community of 1 million eco-warriors",
-      progress: 10,
-    },
-    {
-      icon: Zap,
-      title: "Renewable Energy",
-      description: "Power operations with 100% renewable energy",
-      progress: 60,
-    },
-  ];
+  const goals2025 = [];
 
   return (
     <div className="min-h-screen bg-white">
@@ -350,10 +325,10 @@ export default function SustainabilityPage() {
                   "var(--font-cormorant, 'Cormorant Garamond', serif)",
               }}
             >
-              Our Certifications
+              Our Material Standards
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Verified commitments to sustainability and ethical practices.
+              Everyday principles guiding our materials and manufacturing.
             </p>
           </motion.div>
 
@@ -534,8 +509,8 @@ export default function SustainabilityPage() {
             Make a Difference Today
           </h2>
           <p className="text-lg text-green-100 max-w-2xl mx-auto mb-8">
-            Every purchase you make contributes to a greener planet. Join
-            thousands of eco-conscious consumers making sustainable choices.
+            Every mindful swap helps reduce single-use plastic in daily life.
+            Explore eco-conscious essentials crafted for Indian homes.
           </p>
           <Link
             href="/shop"

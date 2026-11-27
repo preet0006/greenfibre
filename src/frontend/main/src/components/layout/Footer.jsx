@@ -371,11 +371,11 @@ export default function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8">
             <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
-              <span className="font-medium">100% Sustainable</span>
+              <span className="font-medium">Sustainably Crafted</span>
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
               <Recycle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
-              <span className="font-medium">Carbon Neutral</span>
+              <span className="font-medium">Mindful Materials</span>
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
               <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />

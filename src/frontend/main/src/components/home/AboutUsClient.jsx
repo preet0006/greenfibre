@@ -23,7 +23,7 @@ export default function AboutPage() {
   const values = [
     {
       icon: Leaf,
-      title: "100% Sustainable",
+      title: "Sustainably Crafted",
       description:
         "Every product we offer is carefully selected to minimize environmental impact and promote sustainable living.",
     },
@@ -49,42 +49,42 @@ export default function AboutPage() {
 
   const milestones = [
     {
-      year: "2020",
-      title: "The Beginning",
+      year: "Phase 1",
+      title: "The Vision",
       description:
-        "Green Fibre was founded with a simple mission: make sustainable living accessible to everyone.",
+        "Green Fibre started with a clear goal: repurpose agricultural rice husk waste into practical, everyday products.",
     },
     {
-      year: "2021",
-      title: "Growing Impact",
+      year: "Phase 2",
+      title: "Material Research",
       description:
-        "Reached 10,000+ customers and planted our first 50,000 trees through our reforestation program.",
+        "Engineered rice husk bio-composite formulations balancing rigidity, heat resistance, and a natural speckled finish.",
     },
     {
-      year: "2022",
-      title: "Carbon Neutral",
+      year: "Phase 3",
+      title: "Product Engineering",
       description:
-        "Achieved carbon-neutral operations across our entire supply chain and delivery network.",
+        "Built dedicated tooling in Greater Noida for tableware, planters, drinkware, and storage essentials.",
     },
     {
-      year: "2023",
-      title: "Expansion",
+      year: "Phase 4",
+      title: "Expanding Catalog",
       description:
-        "Expanded our product line to 500+ eco-friendly items and launched our zero-waste initiative.",
+        "Launched cohesive collections across kitchenware, insulated bottles, planters, gift boxes, and pet care.",
     },
     {
-      year: "2024",
-      title: "Community of 100k+",
+      year: "Today",
+      title: "Pan-India D2C & B2B",
       description:
-        "Built a thriving community of conscious consumers making sustainable choices every day.",
+        "Serving Indian homes and corporate gifting buyers with durable, reusable rice husk essentials.",
     },
   ];
 
   const stats = [
-    { number: "100k+", label: "Happy Customers" },
-    { number: "500+", label: "Eco Products" },
-    { number: "250k+", label: "Trees Planted" },
-    { number: "100%", label: "Carbon Neutral" },
+    { number: "20+", label: "Rice Husk Products" },
+    { number: "7", label: "Core Collections" },
+    { number: "Pan-India", label: "Home Delivery" },
+    { number: "BPA-Free", label: "Reusable Design" },
   ];
 
   return (
@@ -384,20 +384,20 @@ export default function AboutPage() {
                 <ul className="space-y-2 text-sm text-gray-700">
                   <li className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 bg-green-600 rounded-full mt-2 shrink-0" />
-                    <span>Plant one tree for every order placed</span>
+                    <span>Upcycle agricultural rice husk into reusable essentials</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 bg-green-600 rounded-full mt-2 shrink-0" />
-                    <span>Use 100% recyclable and biodegradable packaging</span>
+                    <span>Prioritize recyclable and minimal protective packaging</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 bg-green-600 rounded-full mt-2 shrink-0" />
-                    <span>Maintain carbon-neutral operations and delivery</span>
+                    <span>Reduce reliance on single-use virgin plastic</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 bg-green-600 rounded-full mt-2 shrink-0" />
                     <span>
-                      Partner only with ethical and sustainable suppliers
+                      Manufacture durable, food-safe essentials in India
                     </span>
                   </li>
                 </ul>

@@ -9,18 +9,18 @@ export default function AboutUsSection() {
   const stats = [
     {
       icon: Users,
-      value: "10K+",
-      label: "Happy Customers",
+      value: "Pan-India",
+      label: "Home Delivery",
     },
     {
       icon: Leaf,
-      value: "100+",
+      value: "20+",
       label: "Eco Products",
     },
     {
       icon: Award,
-      value: "5 Years",
-      label: "Experience",
+      value: "India",
+      label: "Crafted Quality",
     },
   ];
 
@@ -89,22 +89,22 @@ export default function AboutUsSection() {
               <div className="mb-1 flex justify-center">
                 <Leaf className="h-4 w-4 text-green-600" />
               </div>
-              <p className="text-base font-bold text-gray-900 leading-tight">40%+</p>
-              <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">Agri-Waste Diverted</p>
+              <p className="text-base font-bold text-gray-900 leading-tight">Rice Husk</p>
+              <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">Agri-Waste Upcycled</p>
             </div>
             <div className="border-x border-gray-100 px-1">
               <div className="mb-1 flex justify-center">
                 <Users className="h-4 w-4 text-green-600" />
               </div>
-              <p className="text-base font-bold text-gray-900 leading-tight">2x</p>
-              <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">Higher Durability</p>
+              <p className="text-base font-bold text-gray-900 leading-tight">Durable</p>
+              <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">Built to Last</p>
             </div>
             <div>
               <div className="mb-1 flex justify-center">
                 <Award className="h-4 w-4 text-green-600" />
               </div>
-              <p className="text-base font-bold text-gray-900 leading-tight">100%</p>
-              <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">From Natural Residue</p>
+              <p className="text-base font-bold text-gray-900 leading-tight">Natural</p>
+              <p className="text-[10px] text-gray-500 mt-0.5 leading-tight">Crop-Residue Blend</p>
             </div>
           </div>
         </div>
@@ -188,7 +188,7 @@ export default function AboutUsSection() {
                 By blending <strong className="text-gray-900 font-semibold">agricultural rice husk</strong> — the protective outer shell of rice grains that is traditionally burned — with recyclable polymers, we engineer a reinforced bio-composite material.
               </p>
               <p>
-                The outcome is extraordinary: <span className="text-green-700 font-medium">up to 40%+ reduction in virgin plastic</span>, significantly enhanced structural rigidity, higher impact strength, and a naturally warm, organic speckled texture that makes every tableware and home item look and feel premium.
+                The outcome is extraordinary: <span className="text-green-700 font-medium">meaningful reduction in virgin plastic</span>, enhanced structural rigidity, strong impact resistance, and a naturally warm, organic speckled texture that makes every tableware and home item look and feel premium.
               </p>
             </div>
 
@@ -200,8 +200,8 @@ export default function AboutUsSection() {
                     <Leaf className="h-6 w-6 text-green-600" />
                   </div>
                 </div>
-                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">40%+</p>
-                <p className="text-xs text-gray-600 sm:text-sm">Virgin Plastic Saved</p>
+                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">Less</p>
+                <p className="text-xs text-gray-600 sm:text-sm">Virgin Plastic Used</p>
               </div>
               <div className="text-center">
                 <div className="mb-2 flex justify-center">
@@ -209,8 +209,8 @@ export default function AboutUsSection() {
                     <Award className="h-6 w-6 text-green-600" />
                   </div>
                 </div>
-                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">2x</p>
-                <p className="text-xs text-gray-600 sm:text-sm">Higher Durability</p>
+                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">Durable</p>
+                <p className="text-xs text-gray-600 sm:text-sm">Everyday Strength</p>
               </div>
               <div className="text-center">
                 <div className="mb-2 flex justify-center">
@@ -218,8 +218,8 @@ export default function AboutUsSection() {
                     <Users className="h-6 w-6 text-green-600" />
                   </div>
                 </div>
-                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">100%</p>
-                <p className="text-xs text-gray-600 sm:text-sm">Food-Grade & BPA Free</p>
+                <p className="mb-1 text-2xl font-bold text-gray-900 sm:text-3xl">BPA-Free</p>
+                <p className="text-xs text-gray-600 sm:text-sm">Food-Grade Material</p>
               </div>
             </div>
 

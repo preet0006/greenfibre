@@ -25,7 +25,7 @@ export default function ShippingPolicyPage() {
       icon: MapPin,
       content: [
         {
-          text: "We currently offer shipping across all major cities and towns in India. Our eco-friendly packaging and carbon-neutral delivery options ensure your products reach you while minimizing environmental impact.",
+          text: "We currently offer shipping across all major cities and towns in India. Our eco-friendly packaging and dependable delivery options ensure your products reach you safely across India.",
         },
         {
           subtitle: "Delivery Coverage",
@@ -128,11 +128,11 @@ export default function ShippingPolicyPage() {
       content: [
         {
           subtitle: "Sustainable Materials",
-          text: "All our products are packed using 100% recyclable and reusable materials. We use minimal packaging to reduce waste while ensuring your products arrive safely.",
+          text: "We prioritize recyclable and reusable packaging materials, keeping packaging minimal to reduce waste while ensuring your products arrive safely.",
         },
         {
-          subtitle: "Carbon Neutral Delivery",
-          text: "We partner with eco-conscious courier services and offset carbon emissions from delivery. Every shipment contributes to our reforestation initiatives.",
+          subtitle: "Mindful Delivery",
+          text: "We partner with trusted courier services and work to minimize packaging waste across every shipment.",
         },
         {
           subtitle: "Reusable Packaging",
@@ -217,7 +217,7 @@ export default function ShippingPolicyPage() {
             className="text-lg text-gray-600 max-w-2xl mx-auto"
           >
             Delivering sustainable products to your doorstep with eco-friendly
-            packaging and carbon-neutral shipping.
+            packaging and reliable shipping.
           </motion.p>
 
           <motion.p
@@ -248,8 +248,7 @@ export default function ShippingPolicyPage() {
           <p className="text-base text-gray-700 leading-relaxed">
             We partner with trusted courier services to ensure timely delivery
             across India while maintaining our commitment to sustainability
-            through eco-friendly packaging and carbon-neutral shipping
-            practices.
+            through mindful packaging and dependable shipping practices.
           </p>
         </motion.div>
 

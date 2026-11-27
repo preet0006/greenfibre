@@ -86,8 +86,8 @@ function MarqueeBanner({ coupons }) {
   const items = useMemo(() => {
     const base = [
       { icon: Truck, text: "Free shipping on all orders" },
-      { icon: Leaf, text: "100% Sustainable Products" },
-      { icon: Recycle, text: "Carbon Neutral Delivery" },
+      { icon: Leaf, text: "Eco-Conscious Products" },
+      { icon: Recycle, text: "Mindful Packaging & Delivery" },
     ];
     coupons
       .filter(
