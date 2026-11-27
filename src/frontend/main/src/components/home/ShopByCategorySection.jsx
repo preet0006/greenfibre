@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCategoryStore } from "@/store/useCategoryStore";
 import { ArrowRight, Leaf, ChevronRight } from "lucide-react";
+import { OFFICIAL_CATEGORIES } from "@/data/officialProducts";
 
 // ── Category Card ─────────────────────────────────────────────
 function CategoryCard({ category, index }) {
@@ -143,7 +144,7 @@ function SkeletonCard({ index }) {
 }
 
 // ── Main Component ────────────────────────────────────────────
-export default function ShopByCategorySection() {
+export default function ShopByCategorySection({ initialCategories = null }) {
   const categories = useCategoryStore((s) => s.categories);
   const loading = useCategoryStore((s) => s.loading);
   const refetchCategories = useCategoryStore((s) => s.refetchCategories);
@@ -156,9 +157,20 @@ export default function ShopByCategorySection() {
     refetchCategories();
   }, []);
 
-  const displayCategories = categories.filter(
+  const hasInitial = Array.isArray(initialCategories) && initialCategories.length > 0;
+  const sourceCategories =
+    categories.length > 0
+      ? categories
+      : hasInitial
+        ? initialCategories
+        : !loading && initialCategories === null
+          ? OFFICIAL_CATEGORIES
+          : [];
+
+  const displayCategories = sourceCategories.filter(
     (cat) => cat.isActive && (cat.productCount === undefined || cat.productCount > 0)
   );
+  const showLoading = loading && displayCategories.length === 0;
 
   // Auto peek animation on mobile: scroll right slightly and return to left when scrolled into view
   useEffect(() => {
@@ -273,7 +285,7 @@ export default function ShopByCategorySection() {
         </motion.div>
 
         {/* Categories Grid / Mobile Scroll */}
-        {loading ? (
+        {showLoading ? (
           <div className="flex gap-2.5 overflow-x-auto pb-2 sm:grid sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[...Array(6)].map((_, i) => (
               <SkeletonCard key={i} index={i} />
@@ -304,7 +316,7 @@ export default function ShopByCategorySection() {
         )}
 
         {/* View All Products Button (exact match with Featured Products button) */}
-        {!loading && displayCategories.length > 0 && (
+        {!showLoading && displayCategories.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

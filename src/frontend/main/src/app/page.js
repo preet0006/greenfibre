@@ -6,7 +6,7 @@ import ImageBannerSection from "@/components/home/ImageBannerSection";
 import ReviewsSection from "@/components/home/ReviewsSection";
 import ShopByCategorySection from "@/components/home/ShopByCategorySection";
 import VideoBannerSection from "@/components/home/VideoBannerSection";
-import { SITE_NAME, SITE_URL, alternatesFor } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, alternatesFor, getApiBase } from "@/lib/seo";
 
 export const metadata = {
   title: {
@@ -41,13 +41,59 @@ export const metadata = {
   },
 };
 
-export default function Home() {
+async function getHomeData() {
+  const api = getApiBase();
+  let initialFeatured = null;
+  let initialCategories = null;
+
+  try {
+    const pRes = await fetch(`${api}/product?isFeatured=true&limit=8`, {
+      next: { revalidate: 120 },
+    });
+    if (pRes.ok) {
+      const pData = await pRes.json();
+      let prods = Array.isArray(pData?.products) ? pData.products : [];
+      if (prods.length === 0) {
+        const allRes = await fetch(`${api}/product?limit=8`, {
+          next: { revalidate: 120 },
+        });
+        if (allRes.ok) {
+          const allData = await allRes.json();
+          prods = Array.isArray(allData?.products) ? allData.products : [];
+        }
+      }
+      initialFeatured = prods;
+    }
+  } catch {
+    initialFeatured = null;
+  }
+
+  try {
+    const cRes = await fetch(`${api}/categories`, {
+      next: { revalidate: 300 },
+    });
+    if (cRes.ok) {
+      const cData = await cRes.json();
+      initialCategories = Array.isArray(cData?.categories)
+        ? cData.categories
+        : [];
+    }
+  } catch {
+    initialCategories = null;
+  }
+
+  return { initialFeatured, initialCategories };
+}
+
+export default async function Home() {
+  const { initialFeatured, initialCategories } = await getHomeData();
+
   return (
     <>
       <Hero3DSection />
-      <ShopByCategorySection />
+      <ShopByCategorySection initialCategories={initialCategories} />
       <AboutUsSection />
-      <FeaturedProductsSection />
+      <FeaturedProductsSection initialProducts={initialFeatured} />
       <VideoBannerSection />
       <ReviewsSection />
       <BlogsSection />

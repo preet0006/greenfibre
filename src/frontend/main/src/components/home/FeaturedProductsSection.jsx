@@ -223,25 +223,29 @@ function SkeletonCard({ index }) {
 }
 
 // ── Main Component ────────────────────────────────────────────
-export default function FeaturedProductsSection() {
+export default function FeaturedProductsSection({ initialProducts = null }) {
   const products = useProductStore((s) => s.products);
   const loading = useProductStore((s) => s.loading);
   const fetchProducts = useProductStore((s) => s.fetchProducts);
 
   useEffect(() => {
-    // Fetch featured products
+    // Refresh featured products on client
     fetchProducts({ isFeatured: true, limit: 8 });
   }, []);
 
-  // Filter featured and active products
-  const activeProducts = products.filter((p) => p.isActive !== false);
+  // Prefer live store data, then SSR live API data; fallback to OFFICIAL_PRODUCTS only on fetch failure
+  const hasInitial = Array.isArray(initialProducts) && initialProducts.length > 0;
+  const sourceProducts =
+    products.length > 0 ? products : hasInitial ? initialProducts : [];
+  const activeProducts = sourceProducts.filter((p) => p.isActive !== false);
   let featuredProducts = activeProducts.filter((p) => p.isFeatured).slice(0, 8);
   if (featuredProducts.length === 0 && activeProducts.length > 0) {
     featuredProducts = activeProducts.slice(0, 8);
   }
-  if (featuredProducts.length === 0) {
+  if (featuredProducts.length === 0 && !loading && !hasInitial) {
     featuredProducts = OFFICIAL_PRODUCTS.filter((p) => p.isFeatured).slice(0, 8);
   }
+  const showLoading = loading && featuredProducts.length === 0;
 
   return (
     <section className="relative overflow-hidden bg-white py-10 sm:py-20 lg:py-24">
@@ -280,7 +284,7 @@ export default function FeaturedProductsSection() {
         </div>
 
         {/* Products Grid: 2-column on mobile, sm:2, lg:3, xl:4 on desktop */}
-        {loading ? (
+        {showLoading ? (
           <div className="grid grid-cols-2 gap-2.5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[...Array(6)].map((_, i) => (
               <SkeletonCard key={i} index={i} />
@@ -308,7 +312,7 @@ export default function FeaturedProductsSection() {
         )}
 
         {/* View All Button */}
-        {!loading && featuredProducts.length > 0 && (
+        {!showLoading && featuredProducts.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
