@@ -68,13 +68,32 @@ async function getCategory(categorySlugOrId) {
 function buildCategoryTitle(categoryName) {
   const candidates = [
     `Eco-Friendly ${categoryName} Online India`,
+    `Shop Eco ${categoryName} Online India`,
+    `Eco ${categoryName} Collection India`,
     `Eco ${categoryName} Online India`,
     `Shop Eco ${categoryName}`,
     categoryName,
   ];
-  // Layout appends " | Green Fibre" (14 chars), so target raw length <= 46 chars
-  return (
-    candidates.find((c) => c.length <= 46) || clampText(categoryName, 46)
+  // Layout appends " | Green Fibre" (14 chars); target 36-46 raw (50-60 rendered)
+  const inSweetSpot = candidates.find((c) => c.length >= 36 && c.length <= 46);
+  if (inSweetSpot) return inSweetSpot;
+  return candidates.find((c) => c.length <= 46) || clampText(categoryName, 46);
+}
+
+function buildCategoryDescription(category) {
+  if (category.metaDescription) {
+    return clampText(category.metaDescription, 158);
+  }
+  const suffix = ` Shop durable, food-safe essentials from Green Fibre with delivery across India.`;
+  const base = category.description ? category.description.trim() : "";
+  if (base.length >= 135) return clampText(base, 158);
+  if (base) {
+    const joined = base.endsWith(".") ? `${base}${suffix}` : `${base}.${suffix}`;
+    return clampText(joined, 158);
+  }
+  return clampText(
+    `Shop eco-friendly ${category.name} crafted with rice husk bio-composites by Green Fibre. Durable, BPA-free everyday essentials delivered across India.`,
+    158,
   );
 }
 
@@ -99,12 +118,7 @@ export async function generateMetadata({ searchParams }) {
     : "Shop Eco Kitchenware, Planters & Homeware";
 
   const description = category
-    ? clampText(
-        category.metaDescription ||
-          category.description ||
-          `Shop eco-friendly ${category.name} crafted from rice husk bio-composite by Green Fibre. Durable, BPA-free, food-safe essentials with pan-India delivery.`,
-        158,
-      )
+    ? buildCategoryDescription(category)
     : "Browse Green Fibre's eco-friendly rice husk kitchenware, durable planters, bottles, mugs & gift hampers in India. BPA-free, food-safe everyday essentials.";
 
   const cleanPath = category?.slug

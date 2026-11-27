@@ -26,12 +26,20 @@ function buildProductTitle(product) {
   }
   const catName = product.category?.name;
   const candidates = [
+    catName
+      ? `Buy ${product.name} – Eco ${catName} India`
+      : `Buy ${product.name} – Eco Rice Husk India`,
+    catName
+      ? `${product.name} – Rice Husk ${catName}`
+      : `${product.name} – Eco Home Essential`,
     catName ? `${product.name} – Eco ${catName}` : `${product.name} – Eco Rice Husk`,
+    `Buy ${product.name} Online India`,
     product.name,
   ];
-  return (
-    candidates.find((c) => c.length <= 46) || clampText(product.name, 46)
-  );
+  // Layout appends " | Green Fibre" (14 chars); prefer 36-46 raw (50-60 rendered)
+  const inSweetSpot = candidates.find((c) => c.length >= 36 && c.length <= 46);
+  if (inSweetSpot) return inSweetSpot;
+  return candidates.find((c) => c.length <= 46) || clampText(product.name, 46);
 }
 
 export async function generateMetadata({ params }) {
