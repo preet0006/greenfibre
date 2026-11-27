@@ -226,7 +226,7 @@ export default function ShippingPolicyPage() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="mt-4 text-sm text-gray-500"
           >
-            Last updated: January 1, 2025
+            Last updated: November 27, 2026
           </motion.p>
         </div>
       </div>
