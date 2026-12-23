@@ -82,6 +82,7 @@ const INDIAN_STATES = [
 
 // ── Address Modal ─────────────────────────────────────────────
 function AddressModal({ isOpen, onClose, onSave, editAddress = null }) {
+  const user = useUserStore((s) => s.user);
   const [form, setForm] = useState({
     addressType: "shipping",
     fullName: "",
@@ -115,20 +116,20 @@ function AddressModal({ isOpen, onClose, onSave, editAddress = null }) {
     } else {
       setForm({
         addressType: "shipping",
-        fullName: "",
+        fullName: user?.full_name || "",
         companyName: "",
         streetAddress: "",
         landmark: "",
         city: "",
         state: "",
         pincode: "",
-        phone: "",
-        email: "",
+        phone: user?.phone || "",
+        email: user?.email || "",
         isDefault: false,
       });
     }
     setErrors({});
-  }, [editAddress, isOpen]);
+  }, [editAddress, isOpen, user]);
 
   const validate = () => {
     const newErrors = {};
@@ -1231,6 +1232,8 @@ export default function CheckoutPage() {
             {/* Rewards Redemption & First Order Benefits */}
             <RedeemToggle
               cartTotal={subtotal}
+              originalTotal={originalTotal}
+              productSavings={productSavings}
               pointsToRedeem={pointsToRedeem}
               onPointsChange={setPointsToRedeem}
               appliedCoupon={appliedCoupon}

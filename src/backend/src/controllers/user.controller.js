@@ -14,11 +14,35 @@ import { sendMail } from "../utils/sendMail.js";
 import { baseEmailTemplate } from "../utils/emailTemplate.js";
 import {
     authCookieOptions,
+    authCookieOptions30d,
     clearAuthCookieOptions,
     USER_TOKEN_COOKIE,
     ADMIN_TOKEN_COOKIE,
 } from "../utils/cookieAuth.js";
 import jwt from "jsonwebtoken";
+import { OAuth2Client } from "google-auth-library";
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+const isAdminRole = (user) =>
+    Boolean(user && ["admin", "manager", "super_admin"].includes(user.role));
+
+const signUserSessionToken = (user, expiresIn = "30d") =>
+    jwt.sign(
+        {
+            id: user._id,
+            role: user.role || "user",
+            isB2BVerified: Boolean(
+                user.isB2BVerified ||
+                user.role === "b2b_verified" ||
+                user.b2bProfile?.verificationStatus === "verified"
+            ),
+            accountType: user.accountType || "B2C",
+            tokenVersion: typeof user.tokenVersion === "number" ? user.tokenVersion : 0,
+        },
+        process.env.JWT_SECRET,
+        { expiresIn }
+    );
 
 // Helper to format B2C and B2B user profiles distinctly
 export const formatUserResponse = (user) => {
@@ -41,6 +65,7 @@ export const formatUserResponse = (user) => {
             role: user.role || "user",
             accountType: "B2C",
             isVerified: Boolean(user.isVerified),
+            hasPassword: Boolean(user.password),
             profile_image: user.profile_image || null,
             reward_balance: user.reward_balance || 0,
             has_completed_first_order: Boolean(user.has_completed_first_order),
@@ -74,6 +99,7 @@ export const formatUserResponse = (user) => {
         gstin: gstin,
         role: effectiveRole,
         isB2BVerified: isB2BVerified,
+        hasPassword: Boolean(user.password),
         accountType: "B2B",
         b2bProfile: user.b2bProfile || {
             companyName: company,
@@ -436,6 +462,13 @@ export const loginUser = async (req, res) => {
             });
         }
 
+        if (!user.password) {
+            return res.status(400).json({
+                success: false,
+                message: "This account uses Google or Email OTP login. Please sign in with OTP or Google, or set a password via Forgot Password.",
+            });
+        }
+
         // Compare password (supporting both matchPassword & comparePassword)
         const isMatch = user.matchPassword
             ? await user.matchPassword(password)
@@ -465,16 +498,7 @@ export const loginUser = async (req, res) => {
 
         // Token lifetime: at least 24 hours (default 7d = 168h, 30d if rememberMe)
         const tokenExpiry = rememberMe ? "30d" : "7d";
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role || "b2b_buyer",
-                isB2BVerified: Boolean(user.isB2BVerified || user.role === "b2b_verified" || user.b2bProfile?.verificationStatus === "verified"),
-                accountType: user.accountType || "B2B",
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: tokenExpiry }
-        );
+        const token = signUserSessionToken(user, tokenExpiry);
 
         // Set token in HTTP-only cookie
         res.cookie(USER_TOKEN_COOKIE, token, {
@@ -499,7 +523,7 @@ export const loginUser = async (req, res) => {
 
 // =============================
 // AUTO-REFRESH TOKEN CONTROLLER
-// Keeps sessions active indefinitely for active users
+// Keeps sessions active for 30 days on visit
 // =============================
 export const refreshToken = async (req, res) => {
     try {
@@ -535,7 +559,7 @@ export const refreshToken = async (req, res) => {
             }
         }
 
-        const user = await User.findById(decoded.id).select("-password");
+        const user = await User.findById(decoded.id).select("+password");
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -543,19 +567,19 @@ export const refreshToken = async (req, res) => {
             });
         }
 
-        // Issue renewed token for at least 24h (7 days default)
-        const newToken = jwt.sign(
-            {
-                id: user._id,
-                role: user.role || "b2b_buyer",
-                isB2BVerified: Boolean(user.isB2BVerified || user.role === "b2b_verified" || user.b2bProfile?.verificationStatus === "verified"),
-                accountType: user.accountType || "B2B",
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
+        const tokenVer = typeof decoded.tokenVersion === "number" ? decoded.tokenVersion : 0;
+        const userVer = typeof user.tokenVersion === "number" ? user.tokenVersion : 0;
+        if (tokenVer !== userVer) {
+            return res.status(401).json({
+                success: false,
+                message: "Session has been invalidated. Please login again.",
+            });
+        }
 
-        res.cookie(USER_TOKEN_COOKIE, newToken, authCookieOptions);
+        // Issue renewed 30-day session token
+        const newToken = signUserSessionToken(user, "30d");
+
+        res.cookie(USER_TOKEN_COOKIE, newToken, authCookieOptions30d);
 
         return res.status(200).json({
             success: true,
@@ -650,10 +674,16 @@ export const getUserProfile = async (req, res) => {
     try {
         const userId = req.user._id;
 
-        const user = await User.findById(userId).select("-password");
+        const user = await User.findById(userId).select("+password");
 
         if (!user) {
             return res.status(404).json({ success: false, message: "User not found" });
+        }
+
+        // Renew 30-day session cookie on visit for customer sessions
+        if (!isAdminRole(user)) {
+            const renewedToken = signUserSessionToken(user, "30d");
+            res.cookie(USER_TOKEN_COOKIE, renewedToken, authCookieOptions30d);
         }
 
         return res.status(200).json({
@@ -1096,19 +1126,27 @@ export const resetPassword = async (req, res) => {
 export const updatePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;
-        if (!currentPassword || !newPassword)
+        if (!newPassword || typeof newPassword !== "string" || newPassword.length < 6) {
             return res.status(400).json({
-                message: "Both current and new passwords are required",
+                message: "New password must be at least 6 characters",
             });
+        }
 
         const user = await User.findById(req.user._id).select("+password");
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        const isMatch = await user.comparePassword(currentPassword);
-        if (!isMatch)
-            return res
-                .status(400)
-                .json({ message: "Current password is incorrect" });
+        if (user.password) {
+            if (!currentPassword) {
+                return res.status(400).json({
+                    message: "Both current and new passwords are required",
+                });
+            }
+            const isMatch = await user.comparePassword(currentPassword);
+            if (!isMatch)
+                return res
+                    .status(400)
+                    .json({ message: "Current password is incorrect" });
+        }
 
         user.password = newPassword;
         await user.save();
@@ -1300,6 +1338,349 @@ export const createAdminByAdmin = async (req, res) => {
         console.error("createAdminByAdmin", error);
         return res.status(500).json({
             message: "Error while creating admin" || error.message,
+        });
+    }
+};
+
+// =============================
+// UNIFIED EMAIL OTP REQUEST (NO USER CREATED)
+// =============================
+const OTP_RESEND_COOLDOWN_MS = 20 * 1000;
+const OTP_WINDOW_MS = 15 * 60 * 1000;
+const OTP_MAX_SENDS_PER_WINDOW = 5;
+const OTP_LOCKOUT_MS = 15 * 60 * 1000;
+
+export const requestLoginOtp = async (req, res) => {
+    try {
+        const rawEmail = req.body?.email;
+        const email = typeof rawEmail === "string" ? rawEmail.toLowerCase().trim() : "";
+        if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address",
+            });
+        }
+
+        const existingUser = await User.findOne({ email });
+        if (isAdminRole(existingUser)) {
+            return res.status(403).json({
+                success: false,
+                message: "Admin accounts must sign in via the admin portal.",
+            });
+        }
+
+        const now = new Date();
+        let otpDoc = await OTP.findOne({ email, purpose: "login" });
+
+        if (otpDoc?.blockedUntil && otpDoc.blockedUntil > now) {
+            const retryAfterSeconds = Math.ceil((otpDoc.blockedUntil.getTime() - now.getTime()) / 1000);
+            return res.status(429).json({
+                success: false,
+                message: `Too many wrong OTP attempts. Please try again in ${Math.ceil(retryAfterSeconds / 60)} minute(s).`,
+                retryAfterSeconds,
+            });
+        }
+
+        if (otpDoc?.lastSentAt) {
+            const elapsedMs = now.getTime() - otpDoc.lastSentAt.getTime();
+            if (elapsedMs < OTP_RESEND_COOLDOWN_MS) {
+                const retryAfterSeconds = Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsedMs) / 1000);
+                return res.status(429).json({
+                    success: false,
+                    message: `Please wait ${retryAfterSeconds}s before requesting another OTP.`,
+                    retryAfterSeconds,
+                });
+            }
+        }
+
+        const windowExpired = !otpDoc?.windowStart || now.getTime() - otpDoc.windowStart.getTime() > OTP_WINDOW_MS;
+        if (otpDoc && !windowExpired && otpDoc.sendCount >= OTP_MAX_SENDS_PER_WINDOW) {
+            const retryAfterSeconds = Math.ceil((otpDoc.windowStart.getTime() + OTP_WINDOW_MS - now.getTime()) / 1000);
+            return res.status(429).json({
+                success: false,
+                message: "Too many OTP requests for this email. Please try again later.",
+                retryAfterSeconds,
+            });
+        }
+
+        const { otp, expiry } = generateOtp();
+
+        if (!otpDoc) {
+            otpDoc = new OTP({
+                email,
+                userId: existingUser?._id,
+                otp: String(otp),
+                purpose: "login",
+                expiresAt: expiry,
+                attempts: 0,
+                maxAttempts: 5,
+                lastSentAt: now,
+                sendCount: 1,
+                windowStart: now,
+                blockedUntil: null,
+            });
+        } else {
+            otpDoc.userId = existingUser?._id || otpDoc.userId;
+            otpDoc.otp = String(otp);
+            otpDoc.expiresAt = expiry;
+            otpDoc.lastSentAt = now;
+            if (windowExpired) {
+                otpDoc.windowStart = now;
+                otpDoc.sendCount = 1;
+                otpDoc.attempts = 0;
+                otpDoc.blockedUntil = null;
+            } else {
+                // Preserve wrong-attempt count across resends in the same window
+                otpDoc.sendCount = (otpDoc.sendCount || 0) + 1;
+            }
+        }
+
+        await otpDoc.save();
+
+        const mailSent = await sendMail(
+            email,
+            "Your Greenfibre Sign-In OTP",
+            baseEmailTemplate({
+                title: "Sign in to Greenfibre",
+                subtitle: "One-Time Verification Code",
+                body: `<p>Use the 6-digit code below to continue signing in to your Greenfibre account.</p>`,
+                highlight: String(otp),
+                footerNote: `<p style="font-size:13px;">This code expires in 5 minutes. If you did not request it, you can ignore this email.</p>`,
+            })
+        );
+
+        if (!mailSent) {
+            await OTP.deleteOne({ _id: otpDoc._id });
+            return res.status(500).json({
+                success: false,
+                message: "Could not send OTP email. Please check backend email configuration (USER_EMAIL / USER_PASS).",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "OTP sent to your email",
+            cooldownSeconds: 20,
+        });
+    } catch (error) {
+        console.error("requestLoginOtp error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to send OTP. Please try again.",
+        });
+    }
+};
+
+// =============================
+// UNIFIED EMAIL OTP VERIFY
+// =============================
+export const verifyLoginOtp = async (req, res) => {
+    try {
+        const rawEmail = req.body?.email;
+        const rawOtp = req.body?.otp;
+        const email = typeof rawEmail === "string" ? rawEmail.toLowerCase().trim() : "";
+        const otp = typeof rawOtp === "string" || typeof rawOtp === "number" ? String(rawOtp).trim() : "";
+
+        if (!email || !/^\S+@\S+\.\S+$/.test(email) || !otp) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and OTP are required",
+            });
+        }
+
+        const now = new Date();
+        const otpDoc = await OTP.findOne({ email, purpose: "login" });
+        if (!otpDoc) {
+            return res.status(400).json({
+                success: false,
+                message: "No active OTP found. Please request a new one.",
+            });
+        }
+
+        if (otpDoc.blockedUntil && otpDoc.blockedUntil > now) {
+            const retryAfterSeconds = Math.ceil((otpDoc.blockedUntil.getTime() - now.getTime()) / 1000);
+            return res.status(429).json({
+                success: false,
+                message: "Too many wrong OTP attempts. Please try again after 15 minutes.",
+                retryAfterSeconds,
+            });
+        }
+
+        if (otpDoc.expiresAt < now) {
+            return res.status(400).json({
+                success: false,
+                message: "OTP has expired. Please request a new one.",
+            });
+        }
+
+        const isMatch = await otpDoc.compareOtp(otp);
+        if (!isMatch) {
+            otpDoc.attempts = (otpDoc.attempts || 0) + 1;
+            if (otpDoc.attempts >= 5) {
+                otpDoc.blockedUntil = new Date(now.getTime() + OTP_LOCKOUT_MS);
+                await otpDoc.save();
+                return res.status(429).json({
+                    success: false,
+                    message: "Too many wrong OTP attempts. This email is blocked for 15 minutes.",
+                    retryAfterSeconds: Math.ceil(OTP_LOCKOUT_MS / 1000),
+                });
+            }
+            await otpDoc.save();
+            return res.status(400).json({
+                success: false,
+                message: `Invalid OTP. ${5 - otpDoc.attempts} attempt(s) remaining.`,
+            });
+        }
+
+        let user = await User.findOne({ email }).select("+password");
+        if (isAdminRole(user)) {
+            return res.status(403).json({
+                success: false,
+                message: "Admin accounts must sign in via the admin portal.",
+            });
+        }
+
+        if (!user) {
+            user = await User.create({
+                email,
+                full_name: "",
+                isVerified: true,
+                role: "user",
+                accountType: "B2C",
+            });
+        } else if (!user.isVerified) {
+            // Unverified existing account claimed via OTP: remove old password & invalidate old sessions
+            user.password = undefined;
+            user.tokenVersion = (typeof user.tokenVersion === "number" ? user.tokenVersion : 0) + 1;
+            user.isVerified = true;
+            await user.save();
+            await User.updateOne({ _id: user._id }, { $unset: { password: 1 } });
+        }
+
+        await OTP.deleteOne({ _id: otpDoc._id });
+
+        const token = signUserSessionToken(user, "30d");
+        res.cookie(USER_TOKEN_COOKIE, token, authCookieOptions30d);
+
+        return res.status(200).json({
+            success: true,
+            message: "Signed in successfully",
+            token,
+            user: formatUserResponse(user),
+        });
+    } catch (error) {
+        console.error("verifyLoginOtp error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "OTP verification failed. Please try again.",
+        });
+    }
+};
+
+// =============================
+// CONTINUE WITH GOOGLE
+// =============================
+export const googleAuthLogin = async (req, res) => {
+    try {
+        const idToken = req.body?.idToken || req.body?.credential;
+        if (!idToken || typeof idToken !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Google credential token is required",
+            });
+        }
+
+        if (!process.env.GOOGLE_CLIENT_ID) {
+            return res.status(500).json({
+                success: false,
+                message: "Google sign-in is not configured on the server.",
+            });
+        }
+
+        const ticket = await googleClient.verifyIdToken({
+            idToken,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+        const payload = ticket.getPayload();
+
+        if (!payload?.sub || !payload?.email || !payload.email_verified) {
+            return res.status(401).json({
+                success: false,
+                message: "Verified Google account email is required.",
+            });
+        }
+
+        const googleId = String(payload.sub).trim();
+        const email = String(payload.email).toLowerCase().trim();
+        const googleName = typeof payload.name === "string" ? payload.name.trim() : "";
+        const picture = typeof payload.picture === "string" ? payload.picture.trim() : "";
+
+        // Search by googleId first, then by email
+        let user = await User.findOne({ googleId }).select("+password");
+        if (!user) {
+            user = await User.findOne({ email }).select("+password");
+        }
+
+        if (isAdminRole(user)) {
+            return res.status(403).json({
+                success: false,
+                message: "Admin accounts must sign in via the admin portal.",
+            });
+        }
+
+        if (!user) {
+            user = await User.create({
+                email,
+                googleId,
+                full_name: googleName,
+                ...(picture ? { profile_image: picture } : {}),
+                isVerified: true,
+                role: "user",
+                accountType: "B2C",
+            });
+        } else if (!user.isVerified) {
+            // Unverified existing account claimed via Google: remove old password & invalidate old sessions
+            user.password = undefined;
+            user.tokenVersion = (typeof user.tokenVersion === "number" ? user.tokenVersion : 0) + 1;
+            user.googleId = googleId;
+            user.isVerified = true;
+            if (!user.full_name && googleName) user.full_name = googleName;
+            if (!user.profile_image && picture) user.profile_image = picture;
+            await user.save();
+            await User.updateOne({ _id: user._id }, { $unset: { password: 1 } });
+        } else {
+            let changed = false;
+            if (!user.googleId) {
+                user.googleId = googleId;
+                changed = true;
+            }
+            if (!user.full_name && googleName) {
+                user.full_name = googleName;
+                changed = true;
+            }
+            if (!user.profile_image && picture) {
+                user.profile_image = picture;
+                changed = true;
+            }
+            if (changed) {
+                await user.save();
+            }
+        }
+
+        const token = signUserSessionToken(user, "30d");
+        res.cookie(USER_TOKEN_COOKIE, token, authCookieOptions30d);
+
+        return res.status(200).json({
+            success: true,
+            message: "Signed in with Google",
+            token,
+            user: formatUserResponse(user),
+        });
+    } catch (error) {
+        console.error("googleAuthLogin error:", error);
+        return res.status(401).json({
+            success: false,
+            message: "Google authentication failed. Please try again.",
         });
     }
 };

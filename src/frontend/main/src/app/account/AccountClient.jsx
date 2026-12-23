@@ -825,8 +825,10 @@ function AddressesTab() {
 // PASSWORD TAB
 // ─────────────────────────────────────────────────────────────
 function PasswordTab() {
+  const user = useUserStore((s) => s.user);
   const updatePassword = useUserStore((s) => s.updatePassword);
   const loading = useUserStore((s) => s.loading);
+  const hasPassword = user?.hasPassword !== false;
 
   const [form, setForm] = useState({
     currentPassword: "",
@@ -844,7 +846,7 @@ function PasswordTab() {
 
   const validate = () => {
     const e = {};
-    if (!form.currentPassword) e.currentPassword = "Current password required";
+    if (hasPassword && !form.currentPassword) e.currentPassword = "Current password required";
     if (!form.newPassword) e.newPassword = "New password required";
     else if (form.newPassword.length < 6)
       e.newPassword = "Minimum 6 characters";
@@ -861,10 +863,11 @@ function PasswordTab() {
       setErrors(errs);
       return;
     }
-    await updatePassword({
-      currentPassword: form.currentPassword,
+    const ok = await updatePassword({
+      ...(hasPassword ? { currentPassword: form.currentPassword } : {}),
       newPassword: form.newPassword,
     });
+    if (!ok) return;
     setForm({ currentPassword: "", newPassword: "", confirm: "" });
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
@@ -948,10 +951,12 @@ function PasswordTab() {
             fontFamily: "var(--font-cormorant, 'Cormorant Garamond', serif)",
           }}
         >
-          Change Password
+          {hasPassword ? "Change Password" : "Set Password"}
         </h2>
         <p className="mt-1 text-sm text-gray-600">
-          Keep your account secure with a strong password.
+          {hasPassword
+            ? "Keep your account secure with a strong password."
+            : "Add a password if you also want to sign in with email and password."}
         </p>
       </div>
 
@@ -959,12 +964,14 @@ function PasswordTab() {
         onSubmit={handleSubmit}
         className="max-w-md space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
       >
-        <PwInput
-          field="currentPassword"
-          label="Current Password"
-          required
-          placeholder="Enter current password"
-        />
+        {hasPassword && (
+          <PwInput
+            field="currentPassword"
+            label="Current Password"
+            required
+            placeholder="Enter current password"
+          />
+        )}
         <PwInput
           field="newPassword"
           label="New Password"

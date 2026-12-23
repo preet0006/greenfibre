@@ -92,7 +92,9 @@ function MarqueeBanner({ coupons }) {
     coupons
       .filter(
         (c) =>
-          c.isActive && (!c.expiryDate || new Date(c.expiryDate) > new Date()),
+          c.isActive &&
+          c.code?.toUpperCase() !== "FIBREVIP" &&
+          (!c.expiryDate || new Date(c.expiryDate) > new Date()),
       )
       .forEach((c) => {
         base.push({
@@ -348,7 +350,9 @@ export default function Navbar() {
     () =>
       coupons.filter(
         (c) =>
-          c.isActive && (!c.expiryDate || new Date(c.expiryDate) > new Date()),
+          c.isActive &&
+          c.code?.toUpperCase() !== "FIBREVIP" &&
+          (!c.expiryDate || new Date(c.expiryDate) > new Date()),
       ),
     [coupons],
   );

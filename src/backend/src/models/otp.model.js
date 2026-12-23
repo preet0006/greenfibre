@@ -8,7 +8,13 @@ const otpSchema = new mongoose.Schema(
         userId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true,
+            required: false,
+        },
+        email: {
+            type: String,
+            lowercase: true,
+            trim: true,
+            index: true,
         },
         otp: {
             type: String,
@@ -16,7 +22,7 @@ const otpSchema = new mongoose.Schema(
         },
         purpose: {
             type: String,
-            enum: ["email_verification", "password_reset"],
+            enum: ["email_verification", "password_reset", "login"],
             required: true,
         },
         expiresAt: {
@@ -30,6 +36,22 @@ const otpSchema = new mongoose.Schema(
         maxAttempts: {
             type: Number,
             default: MAX_OTP_ATTEMPTS,
+        },
+        lastSentAt: {
+            type: Date,
+            default: Date.now,
+        },
+        sendCount: {
+            type: Number,
+            default: 1,
+        },
+        windowStart: {
+            type: Date,
+            default: Date.now,
+        },
+        blockedUntil: {
+            type: Date,
+            default: null,
         },
     },
     { timestamps: true }

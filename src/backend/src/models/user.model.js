@@ -5,8 +5,8 @@ const userSchema = new mongoose.Schema(
     {
         full_name: {
             type: String,
-            required: [true, "Contact name is required"],
             trim: true,
+            default: "",
         },
         companyName: {
             type: String,
@@ -54,9 +54,18 @@ const userSchema = new mongoose.Schema(
         },
         password: {
             type: String,
-            required: [true, "Password is required"],
             minlength: [6, "Password must be at least 6 characters long"],
             select: false, // Do not return password by default in queries
+        },
+        googleId: {
+            type: String,
+            trim: true,
+            unique: true,
+            sparse: true,
+        },
+        tokenVersion: {
+            type: Number,
+            default: 0,
         },
         role: {
             type: String,
@@ -171,13 +180,16 @@ userSchema.virtual("fullName")
         this.full_name = name;
     });
 
-// Pre-validate hook to populate full_name from fullName if passed
+// Pre-validate hook to populate full_name from fullName if passed, and never save empty/null googleId
 userSchema.pre("validate", function (next) {
     if (this.fullName && !this.full_name) {
         this.full_name = this.fullName;
     }
     if (this.full_name && !this.fullName) {
         this.fullName = this.full_name;
+    }
+    if (this.googleId === "" || this.googleId === null) {
+        this.googleId = undefined;
     }
     if (typeof next === "function") next();
 });
@@ -204,7 +216,10 @@ userSchema.pre("save", function (next) {
 
 // Password hashing before saving
 userSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) {
+    if (this.googleId === "" || this.googleId === null) {
+        this.googleId = undefined;
+    }
+    if (!this.isModified("password") || !this.password) {
         if (typeof next === "function") return next();
         return;
     }
@@ -216,10 +231,12 @@ userSchema.pre("save", async function (next) {
 
 // Compare password methods
 userSchema.methods.matchPassword = async function (enteredPassword) {
+    if (!this.password || !enteredPassword) return false;
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
 userSchema.methods.comparePassword = async function (enteredPassword) {
+    if (!this.password || !enteredPassword) return false;
     return await bcrypt.compare(enteredPassword, this.password);
 };
 

@@ -13,6 +13,9 @@ import {
     resetPassword,
     updatePassword,
     refreshToken,
+    requestLoginOtp,
+    verifyLoginOtp,
+    googleAuthLogin,
 } from "../controllers/user.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/multer.middleware.js";
@@ -24,6 +27,9 @@ router.post("/register", registerUser);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", loginUser);
 router.post("/resend-otp", resendOtp);
+router.post("/otp/request", requestLoginOtp);
+router.post("/otp/verify", verifyLoginOtp);
+router.post("/google", googleAuthLogin);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 router.post("/refresh-token", refreshToken);

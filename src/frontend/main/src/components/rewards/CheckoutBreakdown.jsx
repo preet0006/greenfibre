@@ -53,12 +53,14 @@ export default function CheckoutBreakdown({
           </div>
         )}
 
-        {/* 15% Direct Discount */}
+        {/* Direct Catalog Discount */}
         {productSavings > 0 && (
           <div className="flex justify-between text-emerald-700 font-medium">
             <span className="flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              15% Direct Catalog Discount
+              {originalTotal > 0
+                ? `Direct Catalog Discount (${Math.round((productSavings / originalTotal) * 100)}% off)`
+                : "Direct Catalog Discount"}
             </span>
             <span>-₹{Math.round(productSavings).toLocaleString("en-IN")}</span>
           </div>

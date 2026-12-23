@@ -17,6 +17,8 @@ import useUserStore from "@/store/useUserStore";
 
 export default function RedeemToggle({
   cartTotal = 0,
+  originalTotal = 0,
+  productSavings = 0,
   pointsToRedeem = 0,
   onPointsChange,
   appliedCoupon,
@@ -105,6 +107,11 @@ export default function RedeemToggle({
     const isFirstCouponApplied =
       appliedCoupon?.code?.toUpperCase() ===
       (firstOrderCoupon?.code || "FIRSTORDER").toUpperCase();
+    const directDiscountPct =
+      originalTotal > 0 && productSavings > 0
+        ? Math.round((productSavings / originalTotal) * 100)
+        : 0;
+    const firstCouponPct = firstOrderCoupon?.discountValue ?? 2.5;
 
     return (
       <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-green-200/90 bg-gradient-to-br from-green-50/70 via-white to-green-50/40 p-4 sm:p-5 shadow-2xs sm:shadow-xs">
@@ -124,34 +131,54 @@ export default function RedeemToggle({
             </div>
 
             <p className="mt-1 text-xs text-gray-700 leading-relaxed">
-              You are receiving <span className="font-semibold text-green-700">15% Direct Discount</span>.
+              {directDiscountPct > 0 && (
+                <>
+                  You are receiving{" "}
+                  <span className="font-semibold text-green-700">
+                    {directDiscountPct}% Direct Discount
+                  </span>
+                  .{" "}
+                </>
+              )}
               Use coupon{" "}
               <span className="font-mono font-bold text-green-900">
                 {firstOrderCoupon?.code || "FIRSTORDER"}
               </span>{" "}
-              for an extra <span className="font-bold text-green-800">2.5% OFF</span>!
+              for an extra{" "}
+              <span className="font-bold text-green-800">
+                {firstCouponPct}% OFF
+              </span>
+              !
             </p>
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
               {!isFirstCouponApplied ? (
-                <button
+                <motion.button
                   type="button"
+                  animate={{ scale: [1, 1.05, 0.96, 1] }}
+                  transition={{
+                    duration: 2.2,
+                    repeat: Infinity,
+                    repeatDelay: 1.2,
+                    ease: "easeInOut",
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.94 }}
                   onClick={() =>
                     onApplyFirstOrderCoupon &&
                     onApplyFirstOrderCoupon(firstOrderCoupon?.code || "FIRSTORDER")
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-green-700 active:scale-95"
+                  className="inline-flex items-center rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-green-700"
                 >
-                  <Percent className="h-3 w-3" /> Apply {firstOrderCoupon?.code || "FIRSTORDER"}
-                </button>
+                  Apply {firstOrderCoupon?.code || "FIRSTORDER"}
+                </motion.button>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-md bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600" /> Coupon Applied
                 </span>
               )}
 
-              <span className="text-[11px] text-gray-500 flex items-center gap-1">
-                <Sparkles className="h-3 w-3 text-green-600" />
+              <span className="text-[11px] text-gray-500">
                 You&apos;ll earn ~{estimatedEarn} pts back on this purchase!
               </span>
             </div>

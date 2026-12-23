@@ -129,6 +129,82 @@ const useUserStore = create((set, get) => ({
     }
   },
 
+  requestLoginOtp: async (email) => {
+    try {
+      set({ loading: true });
+      const res = await api.post("/users/otp/request", { email });
+      toast.success(res.data.message || "OTP sent to your email");
+      set({ loading: false });
+      return {
+        success: true,
+        cooldownSeconds: res.data.cooldownSeconds || 20,
+      };
+    } catch (error) {
+      set({ loading: false });
+      const msg = error?.response?.data?.message || "Could not send OTP";
+      return {
+        success: false,
+        message: msg,
+        retryAfterSeconds: error?.response?.data?.retryAfterSeconds,
+      };
+    }
+  },
+
+  verifyLoginOtp: async ({ email, otp }, router, redirectPath) => {
+    try {
+      set({ loading: true });
+      const res = await api.post("/users/otp/verify", { email, otp });
+      set({
+        user: res.data.user,
+        loading: false,
+        authChecked: true,
+      });
+      toast.success(res.data.message || "Signed in");
+      await useCartStore.getState().mergeGuestCartOnLogin();
+      const redirect =
+        redirectPath ||
+        (typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null);
+      router.push(redirect || "/");
+      return { success: true };
+    } catch (error) {
+      set({ loading: false });
+      return {
+        success: false,
+        message: error?.response?.data?.message || "Invalid or expired OTP",
+        retryAfterSeconds: error?.response?.data?.retryAfterSeconds,
+      };
+    }
+  },
+
+  loginWithGoogle: async (credential, router, redirectPath) => {
+    try {
+      set({ loading: true });
+      const res = await api.post("/users/google", { credential });
+      set({
+        user: res.data.user,
+        loading: false,
+        authChecked: true,
+      });
+      toast.success(res.data.message || "Signed in with Google");
+      await useCartStore.getState().mergeGuestCartOnLogin();
+      const redirect =
+        redirectPath ||
+        (typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null);
+      router.push(redirect || "/");
+      return { success: true };
+    } catch (error) {
+      set({ loading: false });
+      return {
+        success: false,
+        message: error?.response?.data?.message || "Google sign-in failed",
+      };
+    }
+  },
+
   forgotPassword: async (email, router) => {
     try {
       set({ loading: true });
@@ -174,10 +250,15 @@ const useUserStore = create((set, get) => ({
     try {
       set({ loading: true });
       const res = await api.put("/users/update-password", data);
+      set((state) => ({
+        loading: false,
+        user: state.user ? { ...state.user, hasPassword: true } : state.user,
+      }));
       toast.success(res.data.message);
-      set({ loading: false });
+      return true;
     } catch (error) {
       set({ loading: false });
+      return false;
     }
   },
 

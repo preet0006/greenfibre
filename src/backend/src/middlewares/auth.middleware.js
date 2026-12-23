@@ -7,6 +7,10 @@ const loadUserFromCookieToken = async (token) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (!decoded || !decoded.id) return null;
     const user = await User.findById(decoded.id).select("-password");
+    if (!user) return null;
+    const tokenVer = typeof decoded.tokenVersion === "number" ? decoded.tokenVersion : 0;
+    const userVer = typeof user.tokenVersion === "number" ? user.tokenVersion : 0;
+    if (tokenVer !== userVer) return null;
     return user;
 };
 
