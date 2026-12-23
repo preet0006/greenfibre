@@ -6,7 +6,7 @@ const PAGE_URL = `${SITE_URL}/gallery`;
 export const metadata = {
   title: "Eco Kitchenware & Planter Photo Gallery",
   description:
-    "Explore the Green Fibre gallery showcasing rice husk tableware, planters, drinkware & plastic-free sustainable home essentials crafted for homes in India.",
+    "Explore the Green Fibre gallery showcasing rice husk tableware, planters, drinkware & sustainable home essentials crafted for homes in India.",
   alternates: alternatesFor("/gallery"),
   openGraph: {
     title: `Eco Kitchenware & Planter Photo Gallery | ${SITE_NAME}`,

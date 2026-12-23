@@ -89,7 +89,7 @@ export default function RewardsDrawer() {
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
                   <Coins className="h-4 w-4" />
                 </div>
-                <h2 className="text-base font-bold text-gray-900">GreenFibre Rewards</h2>
+                <h2 className="text-base font-bold text-gray-900">Green Fibre Rewards</h2>
               </div>
               <button
                 type="button"

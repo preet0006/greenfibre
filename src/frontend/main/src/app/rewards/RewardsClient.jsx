@@ -74,7 +74,7 @@ export default function RewardsHubPage() {
 
   const faqs = [
     {
-      q: "How do I earn GreenFibre Reward Points?",
+      q: "How do I earn Green Fibre Reward Points?",
       a: "You earn 2.5% of your paid item total back in reward points on every completed order. Points are credited immediately upon payment confirmation.",
     },
     {
@@ -82,8 +82,8 @@ export default function RewardsHubPage() {
       a: "From your 2nd order onwards, you'll see a toggle switch at checkout to redeem your points. 1 point = ₹1 discount (up to 2.5% of your cart value).",
     },
     {
-      q: "Do GreenFibre points expire?",
-      a: "Currently, GreenFibre points have no expiry date! You can accumulate and redeem them whenever you shop.",
+      q: "Do Green Fibre points expire?",
+      a: "Currently, Green Fibre points have no expiry date! You can accumulate and redeem them whenever you shop.",
     },
     {
       q: "What happens if I cancel an order or return items?",
@@ -103,7 +103,7 @@ export default function RewardsHubPage() {
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-8">
             <div className="space-y-2 sm:space-y-3">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-emerald-800">
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> GreenFibre Customer Rewards
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> Green Fibre Customer Rewards
               </span>
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight text-gray-900">
                 Your Reward Points Hub
@@ -164,7 +164,7 @@ export default function RewardsHubPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
             <div>
               <h2 className="text-base sm:text-lg font-bold text-gray-900">
-                The GreenFibre 20% Value Formula
+                The Green Fibre 20% Value Formula
               </h2>
               <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5 sm:mt-1">
                 How your 20% total discount budget is delivered to you

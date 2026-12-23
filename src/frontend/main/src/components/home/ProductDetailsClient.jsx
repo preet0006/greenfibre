@@ -14,7 +14,9 @@ import useOrderStore from "@/store/useOrderStore";
 import {
   Heart,
   ShoppingCart,
+  ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Star,
   Package,
   Truck,
@@ -443,7 +445,12 @@ function RelatedProductCard({ product }) {
 }
 
 // ── Main Component ────────────────────────────────────────────
-export default function ProductDetailClient({ slug, initialProduct }) {
+export default function ProductDetailClient({
+  slug,
+  initialProduct,
+  initialReviews = [],
+  seoH1 = null,
+}) {
   const router = useRouter();
 
   const singleProduct = useProductStore((s) => s.singleProduct);
@@ -471,12 +478,18 @@ export default function ProductDetailClient({ slug, initialProduct }) {
   const [wishLoading, setWishLoading] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
   const [guestReviews, setGuestReviews] = useState([]);
+  const [isGalleryPaused, setIsGalleryPaused] = useState(false);
+  const [specsOpen, setSpecsOpen] = useState(true);
+  const [trackedProductId, setTrackedProductId] = useState(
+    singleProduct?._id || initialProduct?._id || null,
+  );
 
   // Swipe navigation for mobile gallery
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
   const handleTouchStart = (e) => {
+    setIsGalleryPaused(true);
     if (e.touches && e.touches[0]) {
       touchStartX.current = e.touches[0].clientX;
       touchStartY.current = e.touches[0].clientY;
@@ -484,17 +497,18 @@ export default function ProductDetailClient({ slug, initialProduct }) {
   };
 
   const handleTouchEnd = (e) => {
-    if (e.changedTouches && e.changedTouches[0]) {
+    if (e.changedTouches && e.changedTouches[0] && images.length > 1) {
       const diffX = touchStartX.current - e.changedTouches[0].clientX;
       const diffY = touchStartY.current - e.changedTouches[0].clientY;
       if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.5) {
-        if (diffX > 0 && selectedImage < images.length - 1) {
-          setSelectedImage((prev) => prev + 1);
-        } else if (diffX < 0 && selectedImage > 0) {
-          setSelectedImage((prev) => prev - 1);
+        if (diffX > 0) {
+          setSelectedImage((prev) => (prev + 1) % images.length);
+        } else {
+          setSelectedImage((prev) => (prev - 1 + images.length) % images.length);
         }
       }
     }
+    setIsGalleryPaused(false);
   };
 
   // Fetch product (keeps store in sync / picks up live updates after SSR paint)
@@ -559,26 +573,39 @@ export default function ProductDetailClient({ slug, initialProduct }) {
     };
   }, [singleProduct?._id, initialProduct?._id, singleProduct?.slug, initialProduct?.slug, slug]);
 
-  // Reset selections when product changes
-  useEffect(() => {
+  // Reset selections when active product ID changes
+  const activeProductId = singleProduct?._id || initialProduct?._id || null;
+  if (activeProductId && activeProductId !== trackedProductId) {
+    setTrackedProductId(activeProductId);
     setSelectedColor(0);
     setSelectedImage(0);
     setQuantity(1);
-  }, [singleProduct?._id, initialProduct?._id]);
+  }
 
   // Use SSR data immediately; once the client store fetch resolves, it takes over
   const product = singleProduct || initialProduct;
   const isLoading = loading && !initialProduct;
+  const activeGalleryCount = (product?.colors?.[selectedColor]?.images || []).length;
+
+  useEffect(() => {
+    if (activeGalleryCount <= 1 || isGalleryPaused) return;
+    const timer = setInterval(() => {
+      setSelectedImage((prev) => (prev + 1) % activeGalleryCount);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [activeGalleryCount, isGalleryPaused]);
 
   const allReviews = useMemo(() => {
+    const sourceReviews =
+      Array.isArray(reviews) && reviews.length > 0 ? reviews : initialReviews || [];
     const seen = new Set();
-    return [...guestReviews, ...(reviews || [])].filter((r) => {
+    return [...guestReviews, ...sourceReviews].filter((r) => {
       const id = r._id || r.id;
       if (id && seen.has(id)) return false;
       if (id) seen.add(id);
       return true;
     });
-  }, [guestReviews, reviews]);
+  }, [guestReviews, reviews, initialReviews]);
 
   const displayReviewCount = Math.max(
     Number(product?.reviewCount) || 0,
@@ -701,16 +728,18 @@ export default function ProductDetailClient({ slug, initialProduct }) {
       {/* Product Details Main Section */}
       <div className="mx-auto max-w-7xl px-4 py-4 sm:py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:gap-10 lg:grid-cols-2 items-start">
-          {/* Images Section: Thumbnails on Left (desktop), Main Image on Top + Thumbnails Below (mobile) */}
+          {/* Images Section: Thumbnails on Left (desktop), Main Image on Top (mobile auto-swipe, thumbnails hidden on mobile) */}
           <motion.div
             variants={fadeUp}
             initial="hidden"
             animate="show"
+            onMouseEnter={() => setIsGalleryPaused(true)}
+            onMouseLeave={() => setIsGalleryPaused(false)}
             className="flex flex-col md:flex-row items-start gap-3 md:gap-4 lg:sticky lg:top-36"
           >
-            {/* Thumbnails (desktop: left vertical column; mobile: bottom horizontal row) */}
+            {/* Thumbnails (hidden on mobile; left vertical column on tablet/desktop) */}
             {images.length > 1 && (
-              <div className="order-2 md:order-1 flex md:flex-col gap-2 sm:gap-2.5 overflow-x-auto md:overflow-y-auto no-scrollbar max-h-[500px] w-full md:w-auto shrink-0 pb-1 md:pb-0 scroll-smooth">
+              <div className="order-2 md:order-1 hidden md:flex md:flex-col gap-2.5 overflow-y-auto no-scrollbar max-h-[500px] w-auto shrink-0 scroll-smooth">
                 {images.map((img, idx) => (
                   <button
                     key={idx}
@@ -740,17 +769,72 @@ export default function ProductDetailClient({ slug, initialProduct }) {
               onTouchEnd={handleTouchEnd}
               className="order-1 md:order-2 relative aspect-square w-full flex-1 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50/80 shadow-xs flex items-center justify-center select-none"
             >
-              {images[selectedImage] ? (
-                <img
-                  src={
-                    images[selectedImage].original || images[selectedImage].card
-                  }
-                  alt={`${product.name}${currentColor?.name ? ` - ${currentColor.name}` : ""} by Green Fibre`}
-                  className="h-full w-full object-contain transition-all duration-300"
-                />
+              {images.length > 0 ? (
+                <div
+                  className="flex h-full w-full transition-transform duration-500 ease-out"
+                  style={{ transform: `translateX(-${selectedImage * 100}%)` }}
+                >
+                  {images.map((img, idx) => (
+                    <div
+                      key={idx}
+                      className="h-full w-full shrink-0 flex items-center justify-center"
+                    >
+                      <img
+                        src={img.original || img.card}
+                        alt={`${product.name}${currentColor?.name ? ` - ${currentColor.name}` : ""} by Green Fibre`}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
                   <Package className="h-20 w-20 text-gray-300" />
+                </div>
+              )}
+
+              {/* Mobile Auto-Swipe Controls (Left Arrow + Dots + Right Arrow) */}
+              {images.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-full border border-gray-200/80 bg-white/90 backdrop-blur-md px-1.5 py-1 shadow-sm md:hidden">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedImage(
+                        (prev) => (prev - 1 + images.length) % images.length,
+                      )
+                    }
+                    aria-label="Previous image"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100/80 text-gray-700 transition-all hover:bg-green-50 hover:text-green-700 active:scale-90"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+
+                  <div className="flex items-center gap-1.5 px-0.5">
+                    {images.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSelectedImage(idx)}
+                        aria-label={`View image ${idx + 1}`}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          selectedImage === idx
+                            ? "w-4 bg-green-600"
+                            : "w-1.5 bg-gray-400/70"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedImage((prev) => (prev + 1) % images.length)
+                    }
+                    aria-label="Next image"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100/80 text-gray-700 transition-all hover:bg-green-50 hover:text-green-700 active:scale-90"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               )}
 
@@ -1124,7 +1208,7 @@ export default function ProductDetailClient({ slug, initialProduct }) {
               {[
                 { icon: Truck, text: "Free Delivery" },
                 { icon: RefreshCw, text: "7-Day Replacement" },
-                { icon: ShieldCheck, text: "100% Food Safe" },
+                { icon: ShieldCheck, text: "Food-Contact Safe" },
               ].map(({ icon: Icon, text }) => (
                 <div
                   key={text}
@@ -1163,25 +1247,93 @@ export default function ProductDetailClient({ slug, initialProduct }) {
 
         {/* Features & Material Info */}
         {(Object.keys(product.features || {}).length > 0 ||
-          Object.keys(product.materialInfo || {}).length > 0) && (
-          <div className="mt-16">
-            <h2
-              className="mb-8 text-3xl font-semibold text-gray-900"
-              style={{
-                fontFamily:
-                  "var(--font-cormorant, 'Cormorant Garamond', serif)",
-              }}
-            >
-              Product Details
-            </h2>
+          Object.keys(product.materialInfo || {}).length > 0) && (() => {
+          const featureEntries = Object.entries(product.features || {});
+          const materialEntries = Object.entries(product.materialInfo || {});
+          const hasFeatures = featureEntries.length > 0;
+          const hasMaterial = materialEntries.length > 0;
+          const singleSection = hasFeatures !== hasMaterial;
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              {/* Features */}
-              {Object.keys(product.features || {}).length > 0 && (
-                <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                  <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-900">
+          const formatSpecLabel = (key) =>
+            key
+              .replace(/([a-z])([A-Z])/g, "$1 $2")
+              .replace(/[_-]+/g, " ")
+              .replace(/^\w/, (c) => c.toUpperCase());
+
+          const renderSpecCard = (title, entries, isFullWidth, icon) => (
+            <div
+              className={`rounded-2xl border border-gray-200/90 bg-white shadow-2xs overflow-hidden transition-all ${
+                isFullWidth ? "lg:col-span-2" : ""
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setSpecsOpen((prev) => !prev)}
+                aria-expanded={specsOpen}
+                className="flex w-full items-center justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-emerald-50/50 via-white to-white px-5 py-4 sm:px-6 text-left transition-colors hover:bg-emerald-50/40"
+              >
+                <div className="flex items-center gap-2.5">
+                  {icon}
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-900">
+                    {title}
+                  </h3>
+                  <span className="rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    {entries.length} specs
+                  </span>
+                </div>
+                <ChevronDown
+                  className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${
+                    specsOpen ? "rotate-180 text-green-700" : ""
+                  }`}
+                />
+              </button>
+
+              {specsOpen && (
+                <dl
+                  className={`p-5 sm:p-6 ${
+                    isFullWidth
+                      ? "grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3"
+                      : "space-y-3"
+                  }`}
+                >
+                  {entries.map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="flex items-baseline justify-between gap-4 rounded-xl border border-gray-100 bg-gray-50/55 px-4 py-2.5"
+                    >
+                      <dt className="text-xs sm:text-sm font-medium text-gray-500 shrink-0">
+                        {formatSpecLabel(key)}
+                      </dt>
+                      <dd className="text-xs sm:text-sm font-semibold text-gray-900 text-right">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          );
+
+          return (
+            <div className="mt-12 sm:mt-16">
+              <h2
+                className="mb-5 sm:mb-6 text-[22px] sm:text-2xl lg:text-3xl font-semibold text-gray-900"
+                style={{
+                  fontFamily:
+                    "var(--font-cormorant, 'Cormorant Garamond', serif)",
+                }}
+              >
+                Product Details
+              </h2>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                {hasFeatures &&
+                  renderSpecCard(
+                    "Specifications & Features",
+                    featureEntries,
+                    singleSection,
                     <svg
-                      className="h-5 w-5 text-green-600"
+                      className="h-5 w-5 text-green-600 shrink-0"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -1192,33 +1344,16 @@ export default function ProductDetailClient({ slug, initialProduct }) {
                         strokeWidth={2}
                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
-                    </svg>
-                    Features
-                  </h3>
-                  <dl className="space-y-3">
-                    {Object.entries(product.features).map(([key, value]) => (
-                      <div
-                        key={key}
-                        className="flex items-start gap-3 border-b border-gray-100 pb-3 last:border-b-0 last:pb-0"
-                      >
-                        <dt className="min-w-30 text-sm font-medium text-gray-500">
-                          {key.charAt(0).toUpperCase() + key.slice(1)}
-                        </dt>
-                        <dd className="flex-1 text-sm text-gray-900">
-                          {value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              )}
+                    </svg>,
+                  )}
 
-              {/* Material Info */}
-              {Object.keys(product.materialInfo || {}).length > 0 && (
-                <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                  <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-900">
+                {hasMaterial &&
+                  renderSpecCard(
+                    "Material Information",
+                    materialEntries,
+                    singleSection,
                     <svg
-                      className="h-5 w-5 text-green-600"
+                      className="h-5 w-5 text-green-600 shrink-0"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -1229,31 +1364,12 @@ export default function ProductDetailClient({ slug, initialProduct }) {
                         strokeWidth={2}
                         d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"
                       />
-                    </svg>
-                    Material Information
-                  </h3>
-                  <dl className="space-y-3">
-                    {Object.entries(product.materialInfo).map(
-                      ([key, value]) => (
-                        <div
-                          key={key}
-                          className="flex items-start gap-3 border-b border-gray-100 pb-3 last:border-b-0 last:pb-0"
-                        >
-                          <dt className="min-w-30 text-sm font-medium text-gray-500">
-                            {key.charAt(0).toUpperCase() + key.slice(1)}
-                          </dt>
-                          <dd className="flex-1 text-sm text-gray-900">
-                            {value}
-                          </dd>
-                        </div>
-                      ),
-                    )}
-                  </dl>
-                </div>
-              )}
+                    </svg>,
+                  )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Reviews Section */}
         <div className="mt-10 sm:mt-16 lg:mt-20">

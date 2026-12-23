@@ -6,12 +6,12 @@ const PAGE_URL = `${SITE_URL}/blogs`;
 export const metadata = {
   title: "Sustainable Living & Rice Husk Stories",
   description:
-    "Read Green Fibre stories on sustainable living, rice husk bio-composite innovation, plastic-free kitchenware, and eco-friendly home care across India.",
+    "Read Green Fibre stories on sustainable living, rice husk bio-composite innovation, eco-friendly kitchenware, and daily home care across India.",
   alternates: alternatesFor("/blogs"),
   openGraph: {
     title: `Sustainable Living & Rice Husk Stories | ${SITE_NAME}`,
     description:
-      "Read Green Fibre stories on sustainable living, rice husk bio-composite innovation, and plastic-free kitchenware in India.",
+      "Read Green Fibre stories on sustainable living, rice husk bio-composite innovation, and eco-friendly kitchenware in India.",
     url: PAGE_URL,
     siteName: SITE_NAME,
     locale: "en_IN",
@@ -43,7 +43,7 @@ const jsonLd = [
     url: PAGE_URL,
     name: `Green Fibre Sustainability Blog`,
     description:
-      "Insights on sustainable living, rice husk bio-composite innovation, and plastic-free kitchenware across India.",
+      "Insights on sustainable living, rice husk bio-composite innovation, and eco-friendly kitchenware across India.",
     inLanguage: "en-IN",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     publisher: { "@id": `${SITE_URL}/#organization` },

@@ -4,14 +4,14 @@ import { SITE_NAME, SITE_URL, alternatesFor } from "@/lib/seo";
 const PAGE_URL = `${SITE_URL}/shipping-policy`;
 
 export const metadata = {
-  title: "India Shipping Policy & Delivery Guide",
+  title: "Free India Shipping Policy & Delivery Guide",
   description:
-    "Review Green Fibre shipping coverage across India, 1–2 business day processing times, estimated metro and regional delivery windows, and courier tracking.",
+    "Review Green Fibre's free shipping policy on all orders across India, 1–2 business day processing times, 3–10 day courier delivery windows, and order tracking.",
   alternates: alternatesFor("/shipping-policy"),
   openGraph: {
-    title: `India Shipping Policy & Delivery Guide | ${SITE_NAME}`,
+    title: `Free India Shipping Policy & Delivery Guide | ${SITE_NAME}`,
     description:
-      "Review Green Fibre shipping coverage across India, processing times, estimated delivery windows, and order tracking.",
+      "Review Green Fibre's free shipping policy on all orders across India, processing times, estimated delivery windows, and order tracking.",
     url: PAGE_URL,
     siteName: SITE_NAME,
     locale: "en_IN",
@@ -19,9 +19,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary",
-    title: `India Shipping Policy & Delivery Guide | ${SITE_NAME}`,
+    title: `Free India Shipping Policy & Delivery Guide | ${SITE_NAME}`,
     description:
-      "Review Green Fibre shipping coverage across India, processing times, and courier order tracking.",
+      "Review Green Fibre's free shipping policy on all orders across India, processing times, and courier order tracking.",
   },
   robots: { index: true, follow: true },
 };

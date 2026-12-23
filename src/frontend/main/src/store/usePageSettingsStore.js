@@ -3,7 +3,7 @@ import api from "@/lib/axios";
 import toast from "react-hot-toast";
 
 const defaultSettings = {
-  companyName: "GreenFibre",
+  companyName: "Green Fibre",
   phoneNumbers: ["+91 9217328777", "+91 9217988874"],
   whatsappNumber: "+91 9217988874",
   emails: ["info@greenfibre.org"],

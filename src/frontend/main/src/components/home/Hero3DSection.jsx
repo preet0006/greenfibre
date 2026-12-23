@@ -153,7 +153,7 @@ export default function Hero3DSection({
             <div className="relative w-full max-w-[480px] flex items-center justify-center lg:justify-end lg:translate-x-14 xl:translate-x-24 2xl:translate-x-28">
               <Hero3DViewer
                 modelSrc={modelUrl}
-                title="Green Fibre 3D Eco Insulated Bottle"
+                title="Green Fibre 3D Rice Husk Steel-Inner Bottle"
               />
             </div>
 

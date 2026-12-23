@@ -182,7 +182,7 @@ export default function AboutUsSection() {
             {/* Description */}
             <div className="mb-8 space-y-4 text-base leading-relaxed text-gray-600 sm:text-lg">
               <p>
-                <strong className="text-gray-900 font-semibold">GreenFibre is not an apparel or clothing brand.</strong> We are a pioneering green manufacturing brand dedicated to solving two urgent environmental crises: agricultural crop stubble burning and single-use plastic waste.
+                We are a pioneering green manufacturing brand dedicated to solving two urgent environmental crises: agricultural crop stubble burning and single-use plastic waste.
               </p>
               <p>
                 By blending <strong className="text-gray-900 font-semibold">agricultural rice husk</strong> — the protective outer shell of rice grains that is traditionally burned — with recyclable polymers, we engineer a reinforced bio-composite material.

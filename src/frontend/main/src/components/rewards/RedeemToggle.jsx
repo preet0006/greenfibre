@@ -78,15 +78,22 @@ export default function RedeemToggle({
 
   // Keep in sync if cartTotal changes while enabled
   useEffect(() => {
-    if (useRewards && maxCap > 0) {
-      const target = Math.min(pointsToRedeem || maxCap, maxCap);
-      setAllowedPoints(target);
-      setDiscountAmount(target * (config?.point_value || 1));
-      onPointsChange(target);
-    } else if (useRewards && maxCap === 0) {
-      setUseRewards(false);
-      onPointsChange(0);
-    }
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (useRewards && maxCap > 0) {
+        const target = Math.min(pointsToRedeem || maxCap, maxCap);
+        setAllowedPoints(target);
+        setDiscountAmount(target * (config?.point_value || 1));
+        onPointsChange(target);
+      } else if (useRewards && maxCap === 0) {
+        setUseRewards(false);
+        onPointsChange(0);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [cartTotal, maxCap]);
 
   if (!enabled || (user && user.accountType === "B2B")) {
@@ -109,7 +116,7 @@ export default function RedeemToggle({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-green-900">
-                Welcome to GreenFibre
+                Welcome to Green Fibre
               </span>
               <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-800">
                 First Order Benefits
@@ -145,7 +152,7 @@ export default function RedeemToggle({
 
               <span className="text-[11px] text-gray-500 flex items-center gap-1">
                 <Sparkles className="h-3 w-3 text-green-600" />
-                You'll earn ~{estimatedEarn} pts back on this purchase!
+                You&apos;ll earn ~{estimatedEarn} pts back on this purchase!
               </span>
             </div>
           </div>
@@ -166,7 +173,7 @@ export default function RedeemToggle({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-xs sm:text-sm font-bold text-gray-900">
-                Redeem GreenFibre Reward Points
+                Redeem Green Fibre Reward Points
               </span>
               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                 1 pt = ₹1

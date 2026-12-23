@@ -85,20 +85,20 @@ export default function ShippingPolicyPage() {
       icon: IndianRupee,
       content: [
         {
-          subtitle: "Free Shipping",
-          text: "We offer FREE shipping on all orders above ₹999. This is our commitment to making sustainable products accessible to everyone across India.",
+          subtitle: "Free Shipping on All Orders",
+          text: "We offer FREE standard shipping on every order across India — with no minimum order value. This is our commitment to making sustainable home and kitchen essentials accessible everywhere in India.",
         },
         {
-          subtitle: "Standard Shipping",
-          text: "For orders below ₹999, a flat shipping fee of ₹99 applies. Shipping charges are calculated automatically at checkout based on your delivery location and order value.",
+          subtitle: "Processing & Dispatch Time",
+          text: "Orders are processed and dispatched within 1–2 business days (3–5 business days for bulk orders of 10 or more items) from our fulfilment centre.",
         },
         {
-          subtitle: "Express Shipping",
-          text: "Express shipping (1-3 days delivery) is available for select locations at an additional cost of ₹199. This option will be displayed during checkout if available for your pin code.",
+          subtitle: "Delivery Timeline (India Only)",
+          text: "We currently ship only within India. Standard delivery takes 3–10 business days across India depending on your pin code and courier serviceability.",
         },
         {
-          subtitle: "Promotional Offers",
-          text: "We occasionally run free shipping promotions. Follow us on social media or subscribe to our newsletter to stay updated on special offers.",
+          subtitle: "Order Updates",
+          text: "Tracking details are sent via email and SMS once your order is dispatched. For bulk or corporate gifting dispatches, please visit trade.greenfibre.org.",
         },
       ],
     },
@@ -322,25 +322,25 @@ export default function ShippingPolicyPage() {
                 <p className="text-sm font-semibold text-gray-900 mb-2">
                   Free Shipping
                 </p>
-                <p className="text-sm text-gray-700">Orders above ₹999</p>
+                <p className="text-sm text-gray-700">Free on all orders across India</p>
               </div>
               <div>
                 <p className="text-sm font-semibold text-gray-900 mb-2">
                   Processing Time
                 </p>
-                <p className="text-sm text-gray-700">1-2 business days</p>
+                <p className="text-sm text-gray-700">1–2 business days (3–5 for 10+ items)</p>
               </div>
               <div>
                 <p className="text-sm font-semibold text-gray-900 mb-2">
-                  Metro Cities Delivery
+                  Standard Delivery
                 </p>
-                <p className="text-sm text-gray-700">3-5 business days</p>
+                <p className="text-sm text-gray-700">3–10 business days (India only)</p>
               </div>
               <div>
                 <p className="text-sm font-semibold text-gray-900 mb-2">
-                  Standard Shipping Fee
+                  Shipping Cost
                 </p>
-                <p className="text-sm text-gray-700">₹99 (orders below ₹999)</p>
+                <p className="text-sm text-gray-700">₹0 (Free pan-India delivery)</p>
               </div>
             </div>
           </div>

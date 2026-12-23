@@ -1,5 +1,7 @@
+import Link from "next/link";
 import ShopPageClient from "@/components/home/ShopPageClient";
 import { SITE_NAME, SITE_URL, alternatesFor, clampText, getApiBase } from "@/lib/seo";
+import { CATEGORY_SEO } from "@/lib/seoCatalog";
 
 const API_URL = getApiBase();
 
@@ -21,6 +23,9 @@ async function getProducts(sp) {
       const val = sp?.[key];
       if (val) params.set(key, val);
     });
+    if (!params.has("limit")) {
+      params.set("limit", "100");
+    }
 
     const res = await fetch(`${API_URL}/product?${params.toString()}`, {
       next: { revalidate: 60 },
@@ -222,24 +227,60 @@ export async function generateMetadata({ searchParams }) {
       (sp?.page && String(sp.page) !== "1"),
   );
 
+  const seoEntry = category?.slug ? CATEGORY_SEO[category.slug] : null;
+
   const rawTitle = category
-    ? category.metaTitle
-      ? clampText(category.metaTitle.replace(/\s*\|\s*Green\s*Fibre$/i, ""), 46)
-      : buildCategoryTitle(category.name)
-    : "Shop Eco Kitchenware, Planters & Homeware";
+    ? seoEntry?.rawTitle ||
+      (category.metaTitle
+        ? clampText(category.metaTitle.replace(/\s*\|\s*Green\s*Fibre$/i, ""), 46)
+        : buildCategoryTitle(category.name))
+    : "Shop Rice Husk Kitchenware & Planters India";
 
   const description = category
-    ? buildCategoryDescription(category)
-    : "Browse Green Fibre's eco-friendly rice husk kitchenware, durable planters, bottles, mugs & gift hampers in India. Food-safe design for everyday essentials.";
+    ? seoEntry?.description || buildCategoryDescription(category)
+    : "Shop Green Fibre eco-friendly rice husk kitchenware, durable planters, steel-inner bottles, chai mugs & retail gift sets in India. Free shipping on every order.";
 
   const cleanPath = category?.slug
     ? `/shop?category=${encodeURIComponent(category.slug)}`
     : "/shop";
   const canonicalUrl = `${SITE_URL}${cleanPath}`;
 
+  const shopKeywords = category
+    ? [
+        category.name,
+        `${category.name} online India`,
+        `eco friendly ${category.name}`,
+        `buy ${category.name}`,
+        "rice husk kitchenware",
+        "Green Fibre",
+      ]
+    : [
+        "Green Fibre",
+        "Greenfibre",
+        "kitchenware",
+        "kitchenware online India",
+        "roti box",
+        "masala box",
+        "dry fruit dabba",
+        "kitchen dabba set",
+        "casserole with lid",
+        "airtight canister set",
+        "soup bowls",
+        "storage bowl",
+        "coffee mugs",
+        "chai cup set",
+        "reusable water bottle",
+        "stainless steel inner water bottle",
+        "tulsi gamla",
+        "tableware",
+        "dining gift set",
+        "eco friendly kitchenware",
+      ];
+
   return {
     title: rawTitle,
     description,
+    keywords: shopKeywords,
     alternates: alternatesFor(canonicalUrl),
     robots: hasFacetOrPage
       ? { index: false, follow: true }
@@ -276,6 +317,7 @@ export default async function ShopPage({ searchParams }) {
     getCategory(sp?.category),
   ]);
 
+  const seoEntry = category?.slug ? CATEGORY_SEO[category.slug] : null;
   const cleanPath = category?.slug
     ? `/shop?category=${encodeURIComponent(category.slug)}`
     : "/shop";
@@ -289,8 +331,11 @@ export default async function ShopPage({ searchParams }) {
         "@id": `${pageUrl}#webpage`,
         url: pageUrl,
         name: category
-          ? `Eco-Friendly ${category.name} | ${SITE_NAME}`
-          : `Shop Eco Kitchenware, Planters & Homeware | ${SITE_NAME}`,
+          ? `${seoEntry?.rawTitle || `Eco-Friendly ${category.name}`} | ${SITE_NAME}`
+          : `Shop Rice Husk Kitchenware & Planters India | ${SITE_NAME}`,
+        description: category
+          ? seoEntry?.description || buildCategoryDescription(category)
+          : "Shop Green Fibre eco-friendly rice husk kitchenware, durable planters, steel-inner bottles, chai mugs & retail gift sets in India. Free shipping on every order.",
         inLanguage: "en-IN",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         ...(products.length > 0
@@ -340,13 +385,107 @@ export default async function ShopPage({ searchParams }) {
     ],
   };
 
+  const categoryLinks = [
+    { label: "Kitchen & Dining", href: "/shop?category=kitchen-and-dining" },
+    { label: "Tableware", href: "/shop?category=tableware" },
+    { label: "Drinkware & Mugs", href: "/shop?category=drinkware" },
+    { label: "Water Bottles", href: "/shop?category=bottle" },
+    { label: "Kitchen Storage", href: "/shop?category=storage" },
+    { label: "Planters", href: "/shop?category=planter" },
+    { label: "Gift Boxes & Hampers", href: "/shop?category=gift-boxes" },
+    { label: "Pet Care", href: "/shop?category=pet-care" },
+  ];
+
+  const popularProductLinks = [
+    { label: "2200 ml Casserole with Lid", href: "/shop/casserole-with-lid-2200-ml" },
+    { label: "2L Kitchen Storage Bowl", href: "/shop/storage-bowl-2-liter" },
+    { label: "Airtight Canister Set of 2", href: "/shop/canister" },
+    { label: "Soup Bowl Set of 4 with Spoons", href: "/shop/soup-bowl-set-of-4-with-spoon" },
+    { label: "Flora Soup Bowl Set of 4", href: "/shop/flora-soup-bowl-set-of-4" },
+    { label: "Viora Stainless Steel Inner Bottle", href: "/shop/viora-water-bottle-600ml" },
+    { label: "Classic Coffee Mug Set of 4", href: "/shop/classic-mug-set-of-4" },
+    { label: "Statement Coffee Mug Set of 4", href: "/shop/statement-mug-set-of-4" },
+    { label: "Eco Dining Gift Set", href: "/shop/dining-gift-set" },
+    { label: "Tulsi Planter", href: "/shop/tulsi-planter" },
+  ];
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(shopJsonLd) }}
       />
-      <ShopPageClient initialProducts={products} initialPagination={pagination} />
+      <ShopPageClient
+        initialProducts={products}
+        initialPagination={pagination}
+        initialCategoryName={category?.name || null}
+      />
+
+      <section
+        aria-label="Green Fibre catalog overview"
+        className="hidden border-t border-gray-100 bg-gray-50/70"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+          <div className="max-w-3xl space-y-2">
+            <h2 className="text-lg font-semibold text-gray-900">
+              {category
+                ? `About Green Fibre ${category.name}`
+                : "Green Fibre Sustainable Kitchenware, Drinkware & Home Essentials"}
+            </h2>
+            <p className="text-sm leading-relaxed text-gray-600">
+              {category
+                ? `${seoEntry?.description || buildCategoryDescription(category)} Crafted in India using food-contact safe BioDur rice husk and crop-waste bio-composites with free pan-India shipping on every order.`
+                : "Green Fibre crafts everyday kitchenware, drinkware, canisters, planters, and retail gift sets in India from agricultural rice husk and crop-waste BioDur bio-composites. Browse kitchen dabba sets, airtight canisters, a 2200ml casserole roti box with lid, microwave-reheating suitable Statement chai cups and soup bowls, stainless-steel-inner Viora water bottles, 16-inch Tulsi gamla planters, and housewarming gift boxes — all shipped free across India."}
+            </p>
+            <p className="text-xs text-gray-500">
+              Looking for bulk quantities, GST billing, or custom laser engraving for your company? Visit our dedicated B2B portal at{" "}
+              <a
+                href="https://trade.greenfibre.org/corporate-gifting"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-green-700 underline hover:text-green-800"
+              >
+                trade.greenfibre.org
+              </a>
+              .
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Shop by Category
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {categoryLinks.map((c) => (
+                <Link
+                  key={c.href}
+                  href={c.href}
+                  className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 hover:border-green-600 hover:text-green-700 transition-colors"
+                >
+                  {c.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Popular Kitchenware &amp; Home Products
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {popularProductLinks.map((p) => (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 hover:border-green-600 hover:text-green-700 transition-colors"
+                >
+                  {p.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

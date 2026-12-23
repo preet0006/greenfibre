@@ -140,6 +140,9 @@ export default function Footer() {
   const primaryEmail = settings.emails?.[0] || "info@greenfibre.org";
   const primaryPhone = settings.phoneNumbers?.[0] || "+91 9217328777";
   const secondaryPhone = settings.phoneNumbers?.[1] || "+91 9217988874";
+  const footerCategories = (categories || [])
+    .filter((category) => category.isActive)
+    .slice(0, 5);
 
   return (
     <footer className="relative mt-auto bg-white border-t border-gray-100">
@@ -248,16 +251,14 @@ export default function Footer() {
               {mobileOpen.shop && (
                 <ul className="mt-3 space-y-2.5 pl-1">
                   <FooterLink href="/shop">All Products</FooterLink>
-                  {categories
-                    ?.filter((category) => category.isActive)
-                    ?.map((category) => (
-                      <FooterLink
-                        key={category._id}
-                        href={`/shop?category=${category.slug}`}
-                      >
-                        {category.name}
-                      </FooterLink>
-                    ))}
+                  {footerCategories.map((category) => (
+                    <FooterLink
+                      key={category._id}
+                      href={`/shop?category=${category.slug}`}
+                    >
+                      {category.name}
+                    </FooterLink>
+                  ))}
                 </ul>
               )}
             </div>
@@ -324,16 +325,14 @@ export default function Footer() {
               <FooterHeading>Shop</FooterHeading>
               <ul className="space-y-3">
                 <FooterLink href="/shop">All Products</FooterLink>
-                {categories
-                  ?.filter((category) => category.isActive)
-                  ?.map((category) => (
-                    <FooterLink
-                      key={category._id}
-                      href={`/shop?category=${category.slug}`}
-                    >
-                      {category.name}
-                    </FooterLink>
-                  ))}
+                {footerCategories.map((category) => (
+                  <FooterLink
+                    key={category._id}
+                    href={`/shop?category=${category.slug}`}
+                  >
+                    {category.name}
+                  </FooterLink>
+                ))}
               </ul>
             </div>
 

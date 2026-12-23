@@ -43,6 +43,12 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.greenfibre.org" }],
+        destination: "https://greenfibre.org/:path*",
+        statusCode: 301,
+      },
+      {
         source: "/terms",
         destination: "/terms-and-conditions",
         permanent: true,

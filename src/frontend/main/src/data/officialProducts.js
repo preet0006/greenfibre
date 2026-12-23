@@ -33,7 +33,7 @@ export const OFFICIAL_CATEGORIES = [
         _id: "cat_drinkware",
         name: "Drinkware",
         slug: "drinkware",
-        description: "Double-walled insulated bottles, travel mugs, and textured everyday drinkware crafted with rice husk composites.",
+        description: "Steel-inner bottles, everyday mugs, and textured rice husk drinkware crafted with crop-waste bio-composites.",
         image: {
             original: "/products/eco-spring-insulated-bottle.jpg",
             large: "/products/eco-spring-insulated-bottle.jpg",
@@ -165,8 +165,8 @@ export const OFFICIAL_PRODUCTS = [
         features: {
             Material: "Organic Bamboo & Rice Husk Composite",
             Base: "Non-slip weighted base",
-            Safety: "Food-safe rice husk & bamboo composite design",
-            Cleaning: "Dishwasher Safe & Easy to Wash",
+            Safety: "Food-contact safe rice husk & bamboo composite design",
+            Cleaning: "Easy-clean, dishwasher suitable design",
         },
         totalStock: 40,
         isActive: true,
@@ -217,8 +217,8 @@ export const OFFICIAL_PRODUCTS = [
     },
     {
         _id: "prod_eco_spring_bottle",
-        name: "Eco spring insulated bottle",
-        slug: "eco-spring-insulated-bottle",
+        name: "Eco spring steel-inner bottle",
+        slug: "eco-spring-bottle",
         originalPrice: 1299,
         discountedPrice: 899,
         category: {
@@ -243,9 +243,9 @@ export const OFFICIAL_PRODUCTS = [
             },
         ],
         description:
-            "Premium double-walled thermal insulated eco bottle featuring an integrated ergonomic carry loop. Keeps beverages icy cold for 24 hours and steaming hot for 12 hours.",
+            "Everyday eco bottle featuring a food-contact safe stainless steel inner chamber, rice husk composite outer shell, and ergonomic carry loop.",
         features: {
-            Insulation: "Vacuum Double-Walled Thermal Shield",
+            Chamber: "Food-contact safe stainless steel inner chamber",
             Exterior: "Speckled Bio-Composite Grip",
             Cap: "Leakproof with Ergonomic Carry Loop",
             EcoImpact: "Reusable speckled rice husk bio-composite bottle",
@@ -325,12 +325,12 @@ export const OFFICIAL_PRODUCTS = [
             },
         ],
         description:
-            "Dual-size sustainable storage bowl set with airtight see-through lids. Perfect for fresh popcorn, family salads, dough proofing, and food prep.",
+            "Dual-size sustainable kitchen bowl set suited for fresh salads, dough mixing, food prep, serving, and pantry organization.",
         features: {
             Sizes: "2.9 Litre + 1.6 Litre Pair",
-            Lid: "Airtight Seal with Clear Viewing Window",
-            Microwave: "Microwave safe up to 120°C",
-            FoodGrade: "Rice husk composite with food-safe design",
+            Usage: "Food prep, mixing, serving & dry storage",
+            Care: "Microwave-reheating suitable",
+            FoodGrade: "Rice husk composite with food-contact safe design",
         },
         totalStock: 30,
         isActive: true,
@@ -366,12 +366,12 @@ export const OFFICIAL_PRODUCTS = [
             },
         ],
         description:
-            "Charming 250ml eco soup bowls accompanied by matching ergonomic patterned spoons. Heat-resistant, food-grade bio-composite material.",
+            "Charming 250ml eco soup bowls accompanied by matching patterned spoons in rice husk and bamboo biocomposite.",
         features: {
             Capacity: "250 ml Individual Serving",
             Includes: "Soup Bowl + Matching Bio-Fiber Spoon",
-            HeatResistance: "Up to 140°C",
-            Dishwasher: "Top-rack dishwasher safe",
+            Heating: "Microwave-reheating suitable",
+            Care: "Easy-clean everyday tableware",
         },
         totalStock: 45,
         isActive: true,
@@ -543,10 +543,10 @@ export const OFFICIAL_PRODUCTS = [
     },
     {
         _id: "prod_motiva_bottle",
-        name: "Motiva insulated bottle 400 ml,600ml",
-        slug: "motiva-insulated-bottle",
+        name: "Motiva steel-inner bottle 400 ml,600ml",
+        slug: "motiva-bottle",
         originalPrice: 1399,
-        discountedPrice: 999,
+        discountedPrice: 980,
         category: {
             _id: "cat_drinkware",
             name: "Drinkware",
@@ -569,11 +569,11 @@ export const OFFICIAL_PRODUCTS = [
             },
         ],
         description:
-            "Sleek cylindrical insulated flask with silicone carry strap. Keeps beverages temperature-controlled all day long with a modern matte finish.",
+            "Sleek cylindrical bottle with food-contact safe stainless steel inner chamber, rice husk outer shell, and silicone carry strap.",
         features: {
             Sizes: "400ml & 600ml Options",
-            Strap: "Tear-resistant food-grade silicone loop",
-            Insulation: "Double-walled vacuum seal",
+            Strap: "Flexible carry loop",
+            Chamber: "Food-contact safe stainless steel inner chamber",
         },
         totalStock: 25,
         isActive: true,

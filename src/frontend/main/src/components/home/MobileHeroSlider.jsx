@@ -9,6 +9,12 @@ import "swiper/css";
 
 const SLIDES = [
   {
+    id: 0,
+    image: "/about-2.png",
+    alt: "Indian Farmer Holding Harvested Crop — Green Fibre Bio-Composite Origin",
+    objectPosition: "object-top",
+  },
+  {
     id: 1,
     image:
       "https://res.cloudinary.com/dsebrpcyz/image/upload/f_auto,q_auto/v1794983272/Green_Fibre_Eco_Gift_Arrangement_ba4ycx.webp",
@@ -44,9 +50,9 @@ export default function MobileHeroSlider() {
           slidesPerView={1}
           spaceBetween={0}
           loop={true}
-          speed={850}
+          speed={808}
           autoplay={{
-            delay: 3800,
+            delay: 3610,
             disableOnInteraction: false,
             pauseOnMouseEnter: false,
           }}
@@ -71,7 +77,7 @@ export default function MobileHeroSlider() {
                   priority
                   loading="eager"
                   draggable={false}
-                  className="object-cover object-center w-full h-full select-none"
+                  className={`object-cover ${slide.objectPosition || "object-center"} w-full h-full select-none`}
                   sizes="(max-width: 1024px) 100vw, 600px"
                 />
               </Link>

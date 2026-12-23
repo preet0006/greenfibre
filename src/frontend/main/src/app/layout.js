@@ -47,14 +47,49 @@ export const metadata = {
   keywords: [
     "Green Fibre",
     "Greenfibre",
+    "Greenfibre kitchenware",
+    "Green Fibre India",
+    "kitchenware",
+    "kitchenware online India",
     "eco friendly kitchenware",
     "sustainable kitchen products India",
+    "kitchen storage containers",
+    "kitchen canisters",
+    "airtight canister set",
+    "serving bowls",
+    "soup bowls",
+    "soup bowl with spoon",
+    "casserole with lid",
+    "storage bowls",
+    "tableware",
     "rice husk tableware",
+    "dining set",
+    "dinner plates",
+    "quarter plates",
+    "serving tray",
+    "serving spoons",
+    "cutlery",
+    "coasters with stand",
+    "drinkware",
+    "coffee mugs",
+    "reusable mugs",
+    "water bottles",
+    "stainless steel inner water bottle",
+    "reusable water bottle",
+    "roti casserole",
+    "chapati box",
+    "masala box",
+    "dry fruit container",
+    "chai cups",
     "eco friendly planters",
+    "tulsi planter",
+    "tulsi gamla",
+    "pet bowl",
+    "tissue box holder",
     "eco friendly homeware",
-    "reusable bottles",
-    "microwave safe mugs",
-    "dishwasher safe",
+    "corporate gifts with GST invoice",
+    "microwave-reheating suitable mugs",
+    "dishwasher suitable",
     "food-safe design",
   ],
   icons: {
@@ -110,18 +145,31 @@ const globalJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "OnlineStore"],
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
-      alternateName: ALTERNATE_NAMES,
+      alternateName: [
+        ...ALTERNATE_NAMES,
+        "Greenfibre India",
+        "Green Fibre India",
+        "Greenfibre Kitchenware",
+      ],
       legalName: LEGAL_NAME,
       url: SITE_URL,
+      mainEntityOfPage: SITE_URL,
+      brand: {
+        "@type": "Brand",
+        "@id": `${SITE_URL}/#brand`,
+        name: SITE_NAME,
+        alternateName: ALTERNATE_NAMES,
+        url: SITE_URL,
+      },
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/greenfiber-logo.png`,
       },
       description:
-        "Eco-friendly products engineered by blending agricultural rice husk with durable polymers. High-strength, food-safe, and sustainable essentials for conscious living.",
+        "Eco-friendly products engineered by blending agricultural rice husk with durable polymers. High-strength, food-contact safe, and sustainable essentials for conscious living.",
       disambiguatingDescription:
         "Indian manufacturer of eco-friendly rice husk bio-composite kitchenware, planters, drinkware, and homeware powered by Charvik Moulds and Products Private Limited.",
       email: BRAND_CONTACT.email,
@@ -144,13 +192,72 @@ const globalJsonLd = {
         availableLanguage: ["English", "Hindi"],
       },
       sameAs: BRAND_SOCIALS,
+      knowsAbout: [
+        "Eco-friendly kitchenware",
+        "Rice husk tableware and serving bowls",
+        "Stainless steel inner and reusable water bottles",
+        "Coffee mugs and drinkware",
+        "Casseroles and kitchen storage canisters",
+        "Eco-friendly planters and homeware",
+      ],
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        "@id": `${SITE_URL}/#return-policy`,
+        applicableCountry: "IN",
+        returnPolicyCategory:
+          "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+        returnMethod: "https://schema.org/ReturnByMail",
+        url: `${SITE_URL}/replacement-policy`,
+      },
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Green Fibre Kitchenware, Drinkware & Homeware Catalog",
+        itemListElement: [
+          {
+            "@type": "OfferCatalog",
+            name: "Kitchen & Dining",
+            url: `${SITE_URL}/shop?category=kitchen-and-dining`,
+          },
+          {
+            "@type": "OfferCatalog",
+            name: "Tableware",
+            url: `${SITE_URL}/shop?category=tableware`,
+          },
+          {
+            "@type": "OfferCatalog",
+            name: "Drinkware & Mugs",
+            url: `${SITE_URL}/shop?category=drinkware`,
+          },
+          {
+            "@type": "OfferCatalog",
+            name: "Water Bottles",
+            url: `${SITE_URL}/shop?category=bottle`,
+          },
+          {
+            "@type": "OfferCatalog",
+            name: "Kitchen Storage & Canisters",
+            url: `${SITE_URL}/shop?category=storage`,
+          },
+          {
+            "@type": "OfferCatalog",
+            name: "Planters",
+            url: `${SITE_URL}/shop?category=planter`,
+          },
+          {
+            "@type": "OfferCatalog",
+            name: "Gift Boxes & Hampers",
+            url: `${SITE_URL}/shop?category=gift-boxes`,
+          },
+        ],
+      },
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: ALTERNATE_NAMES[0],
+      alternateName: [...ALTERNATE_NAMES, "Green Fibre India"],
       inLanguage: "en-IN",
       publisher: { "@id": `${SITE_URL}/#organization` },
       potentialAction: {
@@ -168,7 +275,7 @@ const globalJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${cormorantGaramond.variable} ${inter.variable} h-full antialiased`}
     >
       <head>

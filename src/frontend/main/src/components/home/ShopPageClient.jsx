@@ -302,13 +302,22 @@ function FilterSidebar({
     min: filters.minPrice || "",
     max: filters.maxPrice || "",
   });
+  const [prevSidebarPrice, setPrevSidebarPrice] = useState({
+    min: filters.minPrice || "",
+    max: filters.maxPrice || "",
+  });
 
-  useEffect(() => {
-    setPriceRange({
+  if (
+    (filters.minPrice || "") !== prevSidebarPrice.min ||
+    (filters.maxPrice || "") !== prevSidebarPrice.max
+  ) {
+    const synced = {
       min: filters.minPrice || "",
       max: filters.maxPrice || "",
-    });
-  }, [filters.minPrice, filters.maxPrice]);
+    };
+    setPrevSidebarPrice(synced);
+    setPriceRange(synced);
+  }
 
   const handlePriceApply = () => {
     onFilterChange({
@@ -329,7 +338,7 @@ function FilterSidebar({
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-40 h-screen lg:h-auto lg:top-20 lg:self-start w-80 lg:w-full bg-white border-r lg:border-r-0 lg:border border-gray-200 rounded-none lg:rounded-2xl transition-all duration-300 shadow-xs overflow-y-auto lg:overflow-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+        className={`fixed lg:sticky top-0 left-0 z-40 lg:z-20 h-screen lg:h-auto lg:max-h-[calc(100vh-160px)] lg:top-[148px] lg:self-start w-80 lg:w-full bg-white border-r lg:border-r-0 lg:border border-gray-200 rounded-none lg:rounded-2xl transition-all duration-300 shadow-xs overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -625,13 +634,22 @@ function MobileFilterDrawer({
     min: filters.minPrice || "",
     max: filters.maxPrice || "",
   });
+  const [prevMobilePrice, setPrevMobilePrice] = useState({
+    min: filters.minPrice || "",
+    max: filters.maxPrice || "",
+  });
 
-  useEffect(() => {
-    setMobilePrice({
+  if (
+    (filters.minPrice || "") !== prevMobilePrice.min ||
+    (filters.maxPrice || "") !== prevMobilePrice.max
+  ) {
+    const synced = {
       min: filters.minPrice || "",
       max: filters.maxPrice || "",
-    });
-  }, [filters.minPrice, filters.maxPrice]);
+    };
+    setPrevMobilePrice(synced);
+    setMobilePrice(synced);
+  }
 
   return (
     <AnimatePresence>
@@ -846,7 +864,11 @@ function MobileFilterDrawer({
 }
 
 // ── Main Shop Inner Component ─────────────────────────────────
-function ShopPageInner({ initialProducts = [], initialPagination = null }) {
+function ShopPageInner({
+  initialProducts = [],
+  initialPagination = null,
+  initialCategoryName = null,
+}) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -862,6 +884,10 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
   const authChecked = useUserStore((s) => s.authChecked);
   const fetchWishlist = useWishlistStore((s) => s.fetchWishlist);
 
+  const urlParamsString = searchParams.toString();
+  const [prevUrlParams, setPrevUrlParams] = useState(urlParamsString);
+  const [hasClientFetched, setHasClientFetched] = useState(false);
+
   const [filters, setFilters] = useState({
     category: searchParams.get("category") || "",
     minPrice: searchParams.get("minPrice") || "",
@@ -871,6 +897,20 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
     sort: searchParams.get("sort") || "-createdAt",
     page: searchParams.get("page") || "1",
   });
+
+  // Sync filters when user navigates externally (e.g., footer links or browser back/forward)
+  if (urlParamsString !== prevUrlParams) {
+    setPrevUrlParams(urlParamsString);
+    setFilters({
+      category: searchParams.get("category") || "",
+      minPrice: searchParams.get("minPrice") || "",
+      maxPrice: searchParams.get("maxPrice") || "",
+      isFeatured: searchParams.get("isFeatured") || "",
+      inStock: searchParams.get("inStock") || "",
+      sort: searchParams.get("sort") || "-createdAt",
+      page: searchParams.get("page") || "1",
+    });
+  }
 
   const [viewMode, setViewMode] = useState("grid"); // grid or compact
   const [showFilters, setShowFilters] = useState(false); // desktop/tablet slide-out
@@ -889,18 +929,37 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
     }
   }, [authChecked, user]);
 
-  // Fetch products when filters change (also runs on mount, syncing store with SSR data)
+  // Fetch products when filters change and keep URL clean (omit default sort & page=1)
   useEffect(() => {
+    let active = true;
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => {
-      if (value) params.set(key, value);
+      if (!value) return;
+      if (key === "sort" && value === "-createdAt") return;
+      if (key === "page" && String(value) === "1") return;
+      params.set(key, value);
     });
 
-    const queryObject = Object.fromEntries(
-      Object.entries(filters).filter(([, value]) => value),
-    );
-    fetchProducts(queryObject);
-    router.push(`/shop?${params.toString()}`, { scroll: false });
+    const queryObject = {
+      limit: "100",
+      ...Object.fromEntries(
+        Object.entries(filters).filter(([, value]) => value),
+      ),
+    };
+    fetchProducts(queryObject).then(() => {
+      if (active) setHasClientFetched(true);
+    });
+
+    const nextQuery = params.toString();
+    const targetUrl = nextQuery ? `/shop?${nextQuery}` : "/shop";
+    const currentUrl = urlParamsString ? `/shop?${urlParamsString}` : "/shop";
+    if (targetUrl !== currentUrl) {
+      router.replace(targetUrl, { scroll: false });
+    }
+
+    return () => {
+      active = false;
+    };
   }, [filters]);
 
   const handleFilterChange = (newFilters) => {
@@ -926,11 +985,15 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // SSR fallback handling
-  const displayProducts = products.length > 0 ? products : initialProducts;
+  // SSR fallback handling before first client fetch resolves
+  const displayProducts = hasClientFetched
+    ? products
+    : products.length > 0
+      ? products
+      : initialProducts;
   const displayPagination =
     pagination?.total ? pagination : initialPagination || pagination;
-  const isInitialLoading = loading && initialProducts.length === 0;
+  const isInitialLoading = loading && !hasClientFetched && initialProducts.length === 0;
 
   // Filter products by search query (client-side)
   const filteredProducts = searchQuery
@@ -940,6 +1003,16 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
     : displayProducts;
 
   const totalCount = displayPagination?.total ?? filteredProducts.length;
+
+  const activeCategoryName = useMemo(() => {
+    if (!filters.category) return null;
+    const match = categories.find(
+      (c) =>
+        c.slug === filters.category ||
+        String(c._id) === String(filters.category),
+    );
+    return match?.name || initialCategoryName;
+  }, [categories, filters.category, initialCategoryName]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -1019,6 +1092,21 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
 
           {/* Products Column */}
           <div>
+            {/* Semantic H1 Collection Header */}
+            <div className="mb-4 sm:mb-5">
+              <h1
+                className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900"
+                style={{
+                  fontFamily:
+                    "var(--font-cormorant, 'Cormorant Garamond', serif)",
+                }}
+              >
+                {activeCategoryName
+                  ? `Eco-Friendly ${activeCategoryName}`
+                  : "Eco-Friendly Kitchenware, Drinkware & Homeware"}
+              </h1>
+            </div>
+
             {/* Desktop Toolbar (hidden on mobile) */}
             <div className="mb-6 hidden md:flex items-center justify-between gap-4">
               <button
@@ -1192,6 +1280,7 @@ function ShopPageInner({ initialProducts = [], initialPagination = null }) {
 export default function ShopPageClient({
   initialProducts = [],
   initialPagination = null,
+  initialCategoryName = null,
 }) {
   return (
     <Suspense
@@ -1204,6 +1293,7 @@ export default function ShopPageClient({
       <ShopPageInner
         initialProducts={initialProducts}
         initialPagination={initialPagination}
+        initialCategoryName={initialCategoryName}
       />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 import ProductDetailClient from "@/components/home/ProductDetailsClient";
 import { SITE_NAME, SITE_URL, alternatesFor, clampText, getApiBase } from "@/lib/seo";
+import { PRODUCT_SEO } from "@/lib/seoCatalog";
 
 const API_URL = getApiBase();
 
@@ -17,7 +18,31 @@ async function getProduct(slug) {
   }
 }
 
-function buildProductTitle(product) {
+async function getApprovedReviews(productId) {
+  if (!productId) return [];
+  try {
+    const res = await fetch(
+      `${API_URL}/review/${encodeURIComponent(productId)}`,
+      { next: { revalidate: 120 } },
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = Array.isArray(data?.reviews)
+      ? data.reviews
+      : Array.isArray(data)
+        ? data
+        : [];
+    return list.filter((r) => !r.status || r.status === "approved");
+  } catch {
+    return [];
+  }
+}
+
+function buildProductTitle(product, slug) {
+  const override = PRODUCT_SEO[slug];
+  if (override?.rawTitle) {
+    return override.rawTitle;
+  }
   if (product.metaTitle) {
     return clampText(
       product.metaTitle.replace(/\s*\|\s*Green\s*Fibre$/i, ""),
@@ -55,16 +80,19 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const rawTitle = buildProductTitle(product);
+  const override = PRODUCT_SEO[slug];
+  const rawTitle = buildProductTitle(product, slug);
   const categorySegment = product.category?.name
     ? ` in ${product.category.name}`
     : "";
-  const description = clampText(
-    product.metaDescription ||
-      product.description ||
-      `Buy ${product.name} online in India from ${SITE_NAME}. Crafted with rice husk bio-composite${categorySegment}.`,
-    158,
-  );
+  const description =
+    override?.description ||
+    clampText(
+      product.metaDescription ||
+        product.description ||
+        `Buy ${product.name} online in India from ${SITE_NAME}. Crafted with rice husk bio-composite${categorySegment}.`,
+      158,
+    );
 
   const image =
     product.ogImage ||
@@ -75,9 +103,44 @@ export async function generateMetadata({ params }) {
   const pagePath = `/shop/${slug}`;
   const canonicalUrl = product.canonicalUrl || `${SITE_URL}${pagePath}`;
 
+  const productKeywords = [
+    ...new Set(
+      [
+        product.name,
+        ...(override?.h1 ? [override.h1] : []),
+        `${product.name} online India`,
+        `buy ${product.name}`,
+        ...(Array.isArray(product.seoKeywords) ? product.seoKeywords : []),
+        ...(Array.isArray(product.tags) ? product.tags : []),
+        ...(product.category?.name
+          ? [
+              product.category.name,
+              `eco friendly ${product.category.name}`,
+              `${product.category.name} India`,
+            ]
+          : []),
+        ...(product.material ? [product.material] : []),
+        ...(/steel/i.test(`${product.name} ${product.material || ""}`)
+          ? [
+              "stainless steel inner bottle",
+              "stainless steel water bottle",
+              "stainless steel inner kitchenware",
+            ]
+          : []),
+        "Green Fibre",
+        "Greenfibre",
+        "kitchenware online India",
+        "eco friendly kitchenware",
+        "rice husk kitchenware",
+        "BioDur",
+      ].filter(Boolean),
+    ),
+  ];
+
   return {
     title: rawTitle,
     description,
+    keywords: productKeywords,
     alternates: alternatesFor(canonicalUrl),
     robots: { index: true, follow: true },
     openGraph: {
@@ -103,6 +166,8 @@ export async function generateMetadata({ params }) {
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
+  const ssrReviews = product?._id ? await getApprovedReviews(product._id) : [];
+  const seoOverride = PRODUCT_SEO[slug] || null;
 
   const productUrl = `${SITE_URL}/shop/${slug}`;
   const price = product
@@ -124,13 +189,45 @@ export default async function ProductDetailPage({ params }) {
     : [];
 
   const inStock = product
-    ? product.colors?.some((c) => Number(c.stock) > 0) ||
+    ? product.colors?.some(
+        (c) => Number(c.b2cStock) > 0 || Number(c.stock) > 0,
+      ) ||
+      Number(product.b2cStock) > 0 ||
       Number(product.totalStock) > 0 ||
       Number(product.stockQuantity) > 0
     : false;
 
-  const reviewCount = Number(product?.reviewCount) || 0;
-  const averageRating = Number(product?.averageRating) || 0;
+  const dbReviewCount =
+    Number(
+      product?.reviewCount ?? product?.totalReviews ?? product?.numReviews,
+    ) || 0;
+  const visibleReviewCount = ssrReviews.length;
+  const reviewCount =
+    visibleReviewCount > 0 ? Math.max(dbReviewCount, visibleReviewCount) : 0;
+  const averageRating =
+    visibleReviewCount > 0
+      ? Number(product?.averageRating) ||
+        Number(
+          (
+            ssrReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) /
+            visibleReviewCount
+          ).toFixed(1),
+        )
+      : 0;
+
+  const productColors = product
+    ? [
+        ...new Set(
+          (product.colors || [])
+            .map((c) => (typeof c?.name === "string" ? c.name.trim() : ""))
+            .filter(Boolean),
+        ),
+      ]
+    : [];
+  const productSize =
+    typeof product?.size === "string" && product.size.trim()
+      ? product.size.trim()
+      : null;
 
   const productJsonLd = product
     ? {
@@ -141,17 +238,27 @@ export default async function ProductDetailPage({ params }) {
             "@id": `${productUrl}#product`,
             url: productUrl,
             name: product.name,
-            description: product.description,
+            ...(seoOverride?.h1 ? { alternateName: seoOverride.h1 } : {}),
+            description: seoOverride?.description || product.description,
             sku: product.sku || slug,
+            mpn: product.sku || slug,
             brand: {
               "@type": "Brand",
+              "@id": `${SITE_URL}/#brand`,
               name: SITE_NAME,
+              alternateName: ["Greenfibre", "GreenFibre"],
               url: SITE_URL,
             },
             ...(product.material ? { material: product.material } : {}),
             ...(product.category?.name
               ? { category: product.category.name }
               : {}),
+            ...(productColors.length === 1
+              ? { color: productColors[0] }
+              : productColors.length > 1
+                ? { color: productColors }
+                : {}),
+            ...(productSize ? { size: productSize } : {}),
             ...(images.length > 0 ? { image: [...new Set(images)] } : {}),
             offers: {
               "@type": "Offer",
@@ -163,6 +270,34 @@ export default async function ProductDetailPage({ params }) {
                 ? "https://schema.org/InStock"
                 : "https://schema.org/OutOfStock",
               seller: { "@id": `${SITE_URL}/#organization` },
+              hasMerchantReturnPolicy: { "@id": `${SITE_URL}/#return-policy` },
+              shippingDetails: {
+                "@type": "OfferShippingDetails",
+                shippingRate: {
+                  "@type": "MonetaryAmount",
+                  value: "0",
+                  currency: "INR",
+                },
+                shippingDestination: {
+                  "@type": "DefinedRegion",
+                  addressCountry: "IN",
+                },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: {
+                    "@type": "QuantitativeValue",
+                    minValue: 1,
+                    maxValue: 2,
+                    unitCode: "DAY",
+                  },
+                  transitTime: {
+                    "@type": "QuantitativeValue",
+                    minValue: 3,
+                    maxValue: 10,
+                    unitCode: "DAY",
+                  },
+                },
+              },
             },
             ...(reviewCount > 0 && averageRating > 0
               ? {
@@ -221,7 +356,12 @@ export default async function ProductDetailPage({ params }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
         />
       )}
-      <ProductDetailClient slug={slug} initialProduct={product} />
+      <ProductDetailClient
+        slug={slug}
+        initialProduct={product}
+        initialReviews={ssrReviews}
+        seoH1={seoOverride?.h1 || null}
+      />
     </>
   );
 }

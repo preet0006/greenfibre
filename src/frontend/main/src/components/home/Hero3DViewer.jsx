@@ -10,7 +10,7 @@ const NEW_MODEL_URL =
 
 export default function Hero3DViewer({
   modelSrc = NEW_MODEL_URL,
-  title = "Green Fibre Eco Insulated Bottle",
+  title = "Green Fibre Rice Husk Steel-Inner Bottle",
 }) {
   const modelViewerRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);

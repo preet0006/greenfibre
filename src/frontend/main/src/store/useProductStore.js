@@ -16,7 +16,7 @@ const useProductStore = create((set, get) => ({
 
   pagination: {
     page: 1,
-    limit: 20,
+    limit: 100,
     total: 0,
     pages: 1,
   },
@@ -41,6 +41,7 @@ const useProductStore = create((set, get) => ({
       set({ loading: true });
 
       const query = {
+        limit: 100,
         ...get().filters,
         ...params,
       };

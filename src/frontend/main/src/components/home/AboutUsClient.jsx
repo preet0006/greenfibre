@@ -70,7 +70,7 @@ export default function AboutPage() {
       year: "Phase 4",
       title: "Expanding Catalog",
       description:
-        "Launched cohesive collections across kitchenware, insulated bottles, planters, gift boxes, and pet care.",
+        "Launched cohesive collections across kitchenware, steel-inner water bottles, planters, gift boxes, and pet care.",
     },
     {
       year: "Today",
@@ -274,8 +274,9 @@ export default function AboutPage() {
               </p>
 
               <p>
-                We are not a clothing or textile brand. We are an eco-materials company crafting long-lasting, 
-                food-safe, and sustainable lifestyle essentials that make daily green living effortless and beautiful.
+                We are an eco-materials company crafting long-lasting, food-contact safe, and
+                sustainable lifestyle essentials that make daily green living effortless and
+                beautiful.
               </p>
             </div>
           </motion.div>
@@ -370,10 +371,10 @@ export default function AboutPage() {
               </p>
 
               <p>
-                We're committed to breaking down the barriers—cost, convenience,
+                We&apos;re committed to breaking down the barriers—cost, convenience,
                 and awareness—that prevent people from making eco-friendly
                 choices. Through education, innovation, and community building,
-                we're creating a world where sustainability is accessible,
+                we&apos;re creating a world where sustainability is accessible,
                 affordable, and aspirational.
               </p>
 
